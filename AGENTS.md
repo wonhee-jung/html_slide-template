@@ -1,218 +1,79 @@
-# 프로젝트 규칙 — HTML Slide Template
+# AGENTS.md
 
-발표자료를 **생성**할 때 지켜야 할 전체 규칙. 이 파일만 읽으면 작업할 수 있다.
-(사용자용 문서는 `README.md` — 조작법 · 테마 변경 · 새 타입 추가 절차)
+이 저장소는 빌드 도구나 네트워크 없이 브라우저에서 바로 실행되는 HTML 발표자료 템플릿입니다. 새 발표자료는 `contents/` 원본을 분석해 `data/slides.js`에 작성합니다.
 
-## 1. 역할 분리
+세부 지침은 `.ai/`에 두고, 이 문서는 기본 지침과 참조만 유지합니다.
 
-- `contents/` : 발표 원본 자료 (입력)
-- `data/slides.js` : 분석 결과물 (출력) — **에이전트가 수정하는 유일한 파일**
-- `index.html`, `css/`, `js/` : 디자인 시스템 (불변) — 발표자료 생성 작업에서는 **수정 금지**
+| 문서 | 내용 |
+| --- | --- |
+| [.ai/PIPELINE_STRUCTURE.md](.ai/PIPELINE_STRUCTURE.md) | 프로젝트 구조, 발표자료 생성 절차, 실행·레이아웃 확인 |
+| [.ai/ARTIFACT_CONTRACT.md](.ai/ARTIFACT_CONTRACT.md) | 원본 근거와 `data/slides.js` 콘텐츠 계약 |
+| [.ai/COMMIT_AND_PR.md](.ai/COMMIT_AND_PR.md) | 브랜치, 커밋, Pull Request 지침 |
+| [.ai/rules/commit-guidelines.md](.ai/rules/commit-guidelines.md) | 커밋 범위·메시지 작성 지침 |
+| [.ai/rules/command-shortcuts.md](.ai/rules/command-shortcuts.md) | `--commit`·`--pr`·`--issue`·`--review`·`--summary` 절차 |
+| [.ai/rules/issue-guidelines.md](.ai/rules/issue-guidelines.md) | GitHub Issue 작성·연결 지침 |
+| [.ai/rules/pull-request-guidelines.md](.ai/rules/pull-request-guidelines.md) | Pull Request 작성·검증 지침 |
+| [.ai/DEPRECATED_POLICY.md](.ai/DEPRECATED_POLICY.md) | 템플릿 데모·폐기 대상 취급 정책 |
+| [.ai/TOOLING.md](.ai/TOOLING.md) | 탐색 도구, RTK, 레이아웃 검증·응답 스타일 |
 
-## 2. 브랜치 규칙
+## 현재 기준 (2026-08-24)
 
-- `main` 에는 **템플릿에 필요한 내용만** 커밋한다.
-- 각 발표자료는 **개별 브랜치**를 개설해 그 안에서 생성한다.
+- 발표 원본은 `contents/`, 생성 결과는 `data/slides.js`다. 발표자료 생성에서 수정 가능한 결과 파일은 `data/slides.js` 하나다.
+- `index.html`, `css/`, `js/`는 디자인 시스템이다. 기존 11개 타입으로 표현 가능한 생성 작업에서는 수정하지 않는다.
+- `contents/`의 모든 파일을 읽고 사실·수치·고유명사를 원본과 대조한 뒤에만 작성한다. 근거가 없으면 만들지 말고 `TODO:`로 남긴다.
+- 자료 목차를 옮기지 말고 **문제 → 과정 → 결과 → 결론**으로 재구성한다. 작성 전에 슬라이드 개요(순서·타입·한 줄 메시지)를 제시해 확인받는다.
+- `main`에는 템플릿에 필요한 내용만 둔다. 개별 발표자료는 별도 브랜치에서 생성한다.
+- 작업 시작 때 `git status --short`를 확인하고 기존 사용자의 미커밋 변경을 덮어쓰지 않는다.
 
-## 3. 발표자료 생성 절차
+## 변경 원칙
 
-1. **읽기** — `contents/` 전체를 읽는다. 읽지 않고 슬라이드를 쓰지 않는다.
-   `contents/00-brief.md` 가 있으면 목적 · 청중 · 시간 · 원하는 결론의 기준으로 삼는다.
-   사실 · 수치 · 고유명사를 원본 파일 기준으로 목록화한다.
-2. **핵심 메시지 1개 추출** — 청중이 딱 하나만 기억한다면 무엇인가.
-3. **스토리라인 배치** — 자료의 목차를 그대로 옮기지 않는다.
-   **문제 → 과정 → 결과 → 결론**으로 재구성한다.
-4. **타입 매핑** — 각 구간에 맞는 슬라이드 타입을 고른다 (§4).
-5. **개요 확인** — 슬라이드 개요(순서 · 타입 · 한 줄 메시지)를 **먼저 제시하고**, 확인을 받은 뒤 작성한다.
-6. **압축** — 분량 상한(§7)에 맞춰 줄인다. 넘치면 슬라이드를 나눈다.
-7. **작성** — `data/slides.js` 를 생성한다. 각 슬라이드 위에 근거 파일을 주석으로 남긴다.
+- 각 슬라이드 위에 근거 원본 파일을 주석으로 남긴다. 예: `/* 근거: contents/30-results.json */`.
+- 슬라이드당 메시지는 하나다. `cards`는 3개, `metrics`는 4개, `pipeline`은 5단계, `key-takeaways`는 4개를 넘기지 않는다. 넘치면 슬라이드를 나눈다.
+- `cover`의 날짜·발표자와 `qna`의 연락처는 실제 값만 쓴다. 모르면 `TODO:`로 남기고 확인한다.
+- 새 슬라이드 타입, 테마, 렌더러 변경은 발표 생성과 분리된 템플릿 개선으로 다룬다. 사람용 절차는 `README.md`를 따른다.
+- 새 프로젝트 문서는 `docs/`에, 에이전트 세부 지침은 `.ai/`에 둔다. 루트에는 새 지침 문서를 만들지 않는다.
 
-   ```js
-   /* 근거: contents/30-results.json (p95 latency), contents/20-approach.md */
-   ```
-8. **검증** — §8 체크리스트를 확인한다.
+## 커밋과 Pull Request
 
-## 4. 흐름 → 슬라이드 타입 매핑
+- 커밋 메시지는 `<type>: <한국어 요약>` 한 줄과 필요 시 `- ` 목록 본문으로 쓴다. type은 `feat/fix/chore/docs/refactor/test`다.
+- 한 커밋은 하나의 목적만 담고, 생성 이미지·PDF·로그·`.env`·`.ai/tmp/`는 커밋하지 않는다. 커밋·push는 사용자가 요청했을 때만 한다.
+- PR은 `main`을 대상으로 별도 브랜치에서 올리고, 본문에 변경 요약·영향 범위·검증 결과를 적는다.
+- GitHub Issue·PR을 직접 만들 수 없으면 `.ai/tmp/`에 임시 초안을 작성한다. Issue는 `issue-<slug>.md`, PR은 `pr-<slug>.md`이며 커밋하지 않는다.
 
-| 발표 구간 | 자료에서 찾을 신호 | 슬라이드 타입 |
-|---|---|---|
-| 도입 | 제목 · 발표자 · 일시 | `cover` |
-| 챕터 전환 | 주제가 바뀌는 지점 | `section` |
-| 배경 · 문제 | "현재 …가 어렵다", 페인포인트 목록 | `as-is-to-be` · `cards` |
-| 개념 · 구성 요소 | 병렬 나열, 원칙, 기능 목록 | `cards` |
-| 과정 · 아키텍처 | 단계 · 데이터 흐름 · 처리 순서 | `pipeline` |
-| 기술 선택 근거 | 대안 검토, 트레이드오프 표 | `comparison-table` |
-| 결과 | 숫자, 벤치마크, 개선율 (JSON/CSV) | `metrics` |
-| 적용 사례 | 특정 팀 · 프로젝트의 서사 | `case-study` |
-| 향후 계획 | 분기 · 마일스톤 | `roadmap` |
-| 마무리 | 결론, 요청사항 | `key-takeaways` → `qna` |
+## Command Shortcuts
 
-전형적인 15분 구성 (11~14장):
+사용자 메시지 전체가 아래 명령과 일치할 때만 처리한다.
 
-```text
-cover → section(배경) → as-is-to-be → section(접근) → cards → pipeline
-      → comparison-table → section(결과) → metrics → case-study
-      → roadmap → key-takeaways → qna
-```
+### `--commit`
 
-## 5. 모든 슬라이드의 공통 구조
+1. Git 상태와 diff를 확인한다.
+2. 변경 범위를 판단해 적절한 커밋 메시지를 작성한다.
+3. [.ai/rules/commit-guidelines.md](.ai/rules/commit-guidelines.md)를 따른다.
+4. 명시적 요청 없이는 커밋하거나 push하지 않는다.
 
-```
-┌──────────────────────────────────────────────┐
-│ ▬ SECTION LABEL                   Deck Title │  header
-├──────────────────────────────────────────────┤
-│                                              │
-│  Slide Title                                 │  body
-│  Lead sentence                               │
-│  … 타입별 컴포넌트 …                          │
-│                                              │
-├──────────────────────────────────────────────┤
-│ Footer note                          03 / 11 │  footer
-└──────────────────────────────────────────────┘
-```
+### `--pr`
 
-- **section label**: 슬라이드의 `label` → 없으면 직전 `section` 슬라이드의 라벨 → 없으면 `deck.defaultLabel`
-- **deck title**: `deck.title` (모든 슬라이드 공통)
-- **footer note**: 슬라이드의 `footnote` → 없으면 `deck.footerNote`
-  (`note` 는 슬라이드 **본문 하단** 보조 문구로, footer 와는 별개)
-- **페이지 번호**: 전체 슬라이드 기준 `현재 / 전체` (`01 / 11`) — 자동 계산
-- `cover` · `section` · `qna` 는 **전면 슬라이드**라 header/footer 를 표시하지 않는다
+`.ai/rules/command-shortcuts.md`의 `--pr` 절차를 따른다. GitHub에 직접 PR을 생성하지 않고 `.ai/tmp/pr-<slug>.md`에 초안을 작성한다.
 
-### 인라인 마크업
+### `--issue <topic>`
 
-모든 텍스트 필드는 HTML 이 이스케이프된다. 다음 두 가지만 허용된다.
+`.ai/rules/command-shortcuts.md`의 `--issue` 절차를 따른다. GitHub에 직접 Issue를 생성하지 않고 `.ai/tmp/issue-<slug>.md`에 초안을 작성한다.
 
-- `**굵게**` → **굵게**
-- `` `코드` `` → 코드
+### `--review`
 
-## 6. 슬라이드 타입 레퍼런스 (11종)
+`.ai/rules/command-shortcuts.md`의 `--review` 절차를 따른다. 현재 수정된 파일을 검토만 하며 수정하지 않는다.
 
-모든 슬라이드는 공통 옵션 `label`(section label), `footnote`(footer 좌측 각주)를 가질 수 있다.
-`note` 는 일부 타입에서 본문 하단 보조 문구로 쓰인다.
+### `--summary`
 
-### `cover` — 표지
-```js
-{ type:'cover', eyebrow:'R&D Sharing Session', title:'제목', subtitle:'한 문장 요약',
-  meta:[{label:'Date', value:'2026-08-24'}] }
-```
+`.ai/rules/command-shortcuts.md`의 `--summary` 절차를 따른다. 현재 수정된 내용의 목적, 범위, 검증 상태를 요약한다.
 
-### `section` — 챕터 구분 (네이비 전면)
-```js
-{ type:'section', number:'Section 01', label:'Background',
-  title:'배경과 문제 정의', summary:'챕터 개요' }
-```
-> `label` 은 **이후 슬라이드들의 기본 section label** 로 이어진다.
+## 검증
 
-### `cards` — 병렬 개념 나열
-```js
-{ type:'cards', title, lead, columns:3,
-  cards:[{ icon:'◆', title, desc, tags:['CSS'] }] }
-```
+`data/slides.js` 변경 뒤 최소한 다음을 실행한다.
 
-### `pipeline` — 순차 흐름 (3~5단계 권장)
-```js
-{ type:'pipeline', title, lead, note,
-  steps:[{ title:'수집', desc:'…', badge:'Kafka' }] }
-```
+    node --check data/slides.js
 
-### `as-is-to-be` — 개선 전/후 대비
-```js
-{ type:'as-is-to-be', title, lead, note,
-  asIs:{ badge:'As-Is', title, items:['…'] },
-  toBe:{ badge:'To-Be', title, items:['…'] } }
-```
+레이아웃 영향이 있거나 발표자료를 생성한 경우 Chrome headless로 주요 슬라이드를 확인한다.
 
-### `comparison-table` — 대안 비교표
-```js
-{ type:'comparison-table', title, lead, note,
-  columns:['평가 항목','A','B','제안'],
-  highlightColumn:3,              // 0-based, 강조할 열
-  rows:[['제작 시간','4시간','2시간','30분'],
-        ['일관성', false, false, true]] }   // true → ●, false → ○
-```
-> 각 행의 첫 칸은 자동으로 행 헤더(`<th>`)가 된다.
-
-### `metrics` — 핵심 수치 (4개 이하 권장)
-```js
-{ type:'metrics', title, lead, note, columns:4,
-  metrics:[{ value:'87', unit:'%', label:'절감률', delta:'▲ 12%p', trend:'up' }] }
-```
-> `trend`: `up` (초록) / `down` (빨강) / `flat` (회색)
-
-### `case-study` — 적용 사례
-```js
-{ type:'case-study', title, lead,
-  client:'플랫폼 R&D 그룹', context:'운영 조직',
-  facts:[{label:'Period', value:'2026 Q2–Q3'}],
-  challenge:'문자열 또는 배열',
-  approach:['배열이면 불릿 리스트로 렌더'],
-  result:['성과 1','성과 2'] }
-```
-> `challengeLabel` / `approachLabel` / `resultLabel` 로 블록 제목 변경 가능.
-
-### `roadmap` — 일정 로드맵
-```js
-{ type:'roadmap', title, lead, columns:4,
-  phases:[{ period:'2026 Q3', title:'사내 파일럿',
-            status:'current',        // done | current | next
-            statusLabel:'진행 중', items:['…'] }] }
-```
-
-### `key-takeaways` — 핵심 요약 (3~4개 권장)
-```js
-{ type:'key-takeaways', title, lead,
-  items:[{ title:'메시지', desc:'부연 설명' }] }
-```
-
-### `qna` — 마무리 (네이비 전면)
-```js
-{ type:'qna', title:'Q & A', subtitle:'질문을 환영합니다',
-  contact:[{ label:'Email', value:'name@example.com' }] }
-```
-
-## 7. 금지 사항과 분량 상한
-
-### 금지
-
-- **날조** — `contents/` 에 없는 수치 · 날짜 · 고유명사 · 인용을 만들어내지 않는다.
-  근거가 없으면 지어내지 말고 `TODO:` 로 남기고 발표자에게 되묻는다.
-
-  ```js
-  { value: 'TODO', unit: '%', label: '처리량 개선률 (측정치 필요)' }
-  ```
-- **템플릿 수정** — 기존 11개 타입으로 표현 가능한데 `index.html` · `css/` · `js/` 를 고치는 것.
-  새 표현이 필요하면 가장 가까운 기존 타입으로 우회한다. 그래도 안 되면 발표자료 생성과 분리해
-  `README.md` "새 슬라이드 타입 추가" 절차를 별도 작업으로 진행한다.
-- **원본 붙여넣기** — 원본 문단을 슬라이드에 그대로 옮기는 것.
-
-### 분량 상한 (넘치면 무대 밖으로 잘림)
-
-| 항목 | 상한 |
-|---|---|
-| 슬라이드당 메시지 | 1개 |
-| `cards` | 3개 |
-| `metrics` | 4개 |
-| `pipeline` steps | 5단계 |
-| `key-takeaways` items | 4개 |
-| `lead` | 2줄 |
-| 카드 `desc` | 3줄 |
-
-초과하면 슬라이드를 나눈다.
-
-## 8. 완료 체크리스트
-
-- [ ] `contents/` 의 모든 파일을 읽었는가
-- [ ] 모든 수치가 원본에 실제로 존재하는가
-- [ ] 슬라이드 순서가 문제 → 과정 → 결과 → 결론으로 읽히는가
-- [ ] `section` 슬라이드로 챕터가 구분되고, 이후 슬라이드의 라벨이 자연스럽게 이어지는가
-- [ ] 각 슬라이드가 한 화면에 넘치지 않는가
-- [ ] `cover` 의 날짜 · 발표자, `qna` 의 연락처가 실제 값으로 교체되었는가
-- [ ] 템플릿 파일(`index.html`, `css/`, `js/`)이 수정되지 않았는가
-- [ ] 각 슬라이드에 근거 주석이 있는가
-
-레이아웃 확인이 필요하면:
-
-```bash
-google-chrome --headless=new --window-size=1280,720 \
-  --screenshot=/tmp/s.png "file://$PWD/index.html#3"
-```
+    google-chrome --headless=new --window-size=1280,720 \
+      --screenshot=/tmp/slide.png "file://$PWD/index.html#3"
