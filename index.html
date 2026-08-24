@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Presentation Template</title>
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/slides.css" />
+</head>
+<body>
+  <!-- 16:9 고정 무대. 뷰포트 크기에 맞춰 deck.js가 scale 조정 -->
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+      <div class="deck" id="deck" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- 전역 진행 표시 -->
+  <div class="progress" id="progress"><span class="progress__bar" id="progressBar"></span></div>
+
+  <!-- 하단 컨트롤 -->
+  <nav class="controls" aria-label="슬라이드 이동">
+    <button class="controls__btn" data-action="prev" title="이전 (←)">‹</button>
+    <span class="controls__counter" id="counter">1 / 1</span>
+    <button class="controls__btn" data-action="next" title="다음 (→)">›</button>
+    <button class="controls__btn" data-action="overview" title="전체 보기 (O)">▦</button>
+    <button class="controls__btn" data-action="fullscreen" title="전체 화면 (F)">⤢</button>
+  </nav>
+
+  <!-- 전체 보기(썸네일) 오버레이 -->
+  <div class="overview" id="overview" hidden>
+    <div class="overview__grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- 도움말 -->
+  <div class="help" id="help" hidden>
+    <div class="help__panel">
+      <h3>키보드 단축키</h3>
+      <ul>
+        <li><b>→ / ↓ / Space / PageDown</b><span>다음 슬라이드</span></li>
+        <li><b>← / ↑ / PageUp</b><span>이전 슬라이드</span></li>
+        <li><b>Home / End</b><span>처음 / 마지막</span></li>
+        <li><b>숫자 + Enter</b><span>해당 번호로 이동</span></li>
+        <li><b>O</b><span>전체 보기</span></li>
+        <li><b>F</b><span>전체 화면</span></li>
+        <li><b>P</b><span>인쇄 / PDF 저장</span></li>
+        <li><b>?</b><span>도움말 열고 닫기</span></li>
+      </ul>
+      <p class="help__hint">Esc 로 닫기</p>
+    </div>
+  </div>
+
+  <script src="data/slides.js"></script>
+  <script src="js/deck.js"></script>
+</body>
+</html>

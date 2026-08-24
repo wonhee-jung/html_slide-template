@@ -1,0 +1,121 @@
+/* ============================================================
+   theme.css — 디자인 토큰 (색상 / 타이포 / 스페이싱)
+   이 파일만 바꾸면 덱 전체의 톤앤매너가 바뀝니다.
+   슬라이드 레이아웃 규칙은 slides.css 에 있습니다.
+   ============================================================ */
+
+:root {
+  /* ---- Brand : Navy / Blue -------------------------------- */
+  --c-navy-900: #0b1f3a;
+  --c-navy-800: #12294a;
+  --c-navy-700: #1b3a63;
+  --c-blue-600: #1f5fbf;
+  --c-blue-500: #2e7be6;
+  --c-blue-300: #8fb8ee;
+  --c-blue-100: #e4eefb;
+  --c-blue-050: #f2f7fd;
+
+  /* ---- Neutral -------------------------------------------- */
+  --c-bg:        #ffffff;
+  --c-bg-alt:    #f7f9fc;   /* 매우 밝은 보조 배경 */
+  --c-surface:   #ffffff;
+  --c-border:    #e2e8f2;
+  --c-border-str:#cbd6e6;
+  --c-text:      #16202c;
+  --c-text-sub:  #43516333;  /* 사용 금지용 자리(투명도 예시) */
+  --c-muted:     #5b6b80;
+  --c-faint:     #8b98a9;
+
+  /* ---- Semantic (절제해서 사용) ---------------------------- */
+  --c-positive:  #147a5c;
+  --c-positive-bg: #e8f5f0;
+  --c-warning:   #9a6415;
+  --c-warning-bg:  #fdf3e2;
+  --c-danger:    #a8352f;
+  --c-danger-bg:   #fbeceb;
+
+  /* ---- Role tokens ---------------------------------------- */
+  --c-accent:      var(--c-blue-600);
+  --c-accent-soft: var(--c-blue-100);
+  --c-heading:     var(--c-navy-900);
+  --c-rule:        var(--c-border);
+
+  /* ---- Typography ----------------------------------------- */
+  --font-sans: "Pretendard", "Pretendard Variable", "Noto Sans KR",
+               -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas,
+               "D2Coding", monospace;
+
+  /* 1280x720 무대 기준 고정 px 스케일 */
+  --fs-display: 60px;  /* cover title            */
+  --fs-h1:      44px;  /* section title          */
+  --fs-h2:      34px;  /* slide title            */
+  --fs-h3:      22px;  /* card / block title     */
+  --fs-lead:    19px;  /* 도입 문장              */
+  --fs-body:    17px;  /* 본문                   */
+  --fs-sm:      15px;  /* 보조 설명              */
+  --fs-xs:      13px;  /* 라벨 / 캡션            */
+  --fs-metric:  52px;  /* 지표 숫자              */
+
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold:600;
+  --fw-bold:    700;
+
+  --lh-tight: 1.2;
+  --lh-snug:  1.35;
+  --lh-body:  1.6;
+
+  --ls-label: 0.12em;  /* 대문자 라벨 자간 */
+  --ls-tight: -0.02em;
+
+  /* ---- Spacing (4px 그리드) -------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 56px;
+  --sp-10: 72px;
+
+  /* 슬라이드 안전 여백 */
+  --slide-pad-x: 72px;
+  --slide-pad-y: 40px;
+
+  /* ---- Radius / Border / Elevation ------------------------ */
+  --radius-sm: 4px;
+  --radius:    8px;
+  --radius-lg: 12px;
+  --border-w:  1px;
+  /* 그림자는 최소한으로: 겹침이 필요한 UI 요소에만 */
+  --shadow-ui: 0 2px 10px rgba(11, 31, 58, 0.12);
+
+  /* ---- Motion --------------------------------------------- */
+  --dur-fast: 120ms;
+  --dur:      220ms;
+  --ease:     cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---- Stage ---------------------------------------------- */
+  --stage-w: 1280px;
+  --stage-h: 720px;
+}
+
+/* 다크 톤이 필요할 때를 위한 훅 (기본은 사용하지 않음)
+   <body data-theme="dark"> 로 전환 */
+body[data-theme="dark"] {
+  --c-bg:      #0b1f3a;
+  --c-bg-alt:  #12294a;
+  --c-surface: #12294a;
+  --c-border:  #23405f;
+  --c-border-str: #33587c;
+  --c-text:    #eef3fa;
+  --c-muted:   #a9bad0;
+  --c-faint:   #7b8ea6;
+  --c-heading: #ffffff;
+  --c-accent:  var(--c-blue-300);
+  --c-accent-soft: #1b3a63;
+}
