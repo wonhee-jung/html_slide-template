@@ -233,7 +233,28 @@
       }
     },
 
-    /* ---- 11. qna ---------------------------------------- */
+    /* ---- 11. image -------------------------------------- */
+    image: {
+      body: function (s) {
+        var img = s.image || {};
+        var side = s.side || {};
+        var sideHtml = side.title || side.items ?
+          '<aside class="media-side">' +
+          (side.kicker ? '<p class="media-side__kicker">' + t(side.kicker) + '</p>' : '') +
+          (side.title ? '<h3 class="media-side__title">' + t(side.title) + '</h3>' : '') +
+          (side.items ? dotList(side.items) : '') +
+          (side.note ? '<p class="media-side__note">' + t(side.note) + '</p>' : '') +
+          '</aside>' : '';
+        return titleBlock(s) +
+          '<div class="content"><div class="media-layout">' +
+          '<figure class="media-slide">' +
+          '<img class="media-slide__image" src="' + esc(img.src) + '" alt="' + esc(img.alt || '') + '">' +
+          (img.caption ? '<figcaption class="media-slide__caption">' + t(img.caption) + '</figcaption>' : '') +
+          '</figure>' + sideHtml + '</div></div>';
+      }
+    },
+
+    /* ---- 12. qna ---------------------------------------- */
     qna: {
       bare: true,
       body: function (s) {
