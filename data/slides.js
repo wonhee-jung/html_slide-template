@@ -1,79 +1,530 @@
 /* OCR 파이프라인 발표 콘텐츠 — contents/01_목차.md 흐름 기반 */
 window.SLIDE_DATA = {
-  deck: { title: 'OCR Pipeline Review', defaultLabel: 'Overview', footerNote: '2026-08-29 · 내부 연구 과정 공유' },
+  deck: {
+    title: "OCR Pipeline Review",
+    defaultLabel: "Overview",
+    footerNote: "2026-08-29 · 내부 연구 과정 공유",
+  },
   slides: [
     /* 근거: contents/01_목차.md, contents/00_문제정의.md */
-    { type: 'cover', eyebrow: 'Research Process Review', title: '공공 문서 OCR 파이프라인', subtitle: '후보 모델·파이프라인·벤치마크·후속 작업 정리', meta: [{ label: 'Date', value: '2026-08-29' }, { label: 'Presenter', value: 'TODO: 발표자 확인 필요' }] },
-
+    {
+      type: "cover",
+      eyebrow: "Research Process Review",
+      title: "공공 문서 OCR 파이프라인",
+      subtitle: "OCR 모델 소개 & 벤치마크 성능 비교",
+      meta: [
+        { label: "Date", value: "2026-08-29" },
+        { label: "Presenter", value: "정원희" },
+      ],
+    },
     /* 근거: contents/01_목차.md */
-    { type: 'section', number: 'Agenda', label: 'Agenda', title: '발표 목차', summary: '01 문제 정의 → 02 OCR 후보·구조 → 03 파이프라인·문제점 → 04 벤치마크 비교 → 05 추후 작업' },
-
+    {
+      type: "contents",
+      title: "Contents",
+      groups: [
+        {
+          number: "01",
+          title: "문제 정의",
+          items: [{ title: "OCR 신뢰성 문제", page: "03" }],
+        },
+        {
+          number: "02",
+          title: "OCR 후보·파이프라인",
+          items: [
+            { title: "OCR 모델 소개", page: "04–07" },
+            { title: "OCR 파이프라인 PoC 과정", page: "08–10" },
+          ],
+        },
+        {
+          number: "03",
+          title: "벤치마크·분석",
+          items: [
+            { title: "OmniDocBench", page: "11–13" },
+            { title: "KDoc-OCRBench-V2", page: "14–16" },
+            { title: "성능 분석", page: "17" },
+          ],
+        },
+        {
+          number: "04",
+          title: "결론·후속 작업",
+          items: [
+            { title: "추후 작업 일정", page: "18" },
+            { title: "결론 / Q&A / 참고자료", page: "19–22" },
+          ],
+        },
+      ],
+    },
     /* 근거: contents/00_문제정의.md, contents/image/OCR_noise.png */
-    { type: 'image', label: 'Problem', title: '고밀도 표 문서의 OCR 신뢰성 문제', lead: '본문 추출뿐 아니라 표 구조·셀 내용·읽기 순서 보존 필요 · 오류 문서는 저장·검색·후속 응답의 근거 왜곡 위험', image: { src: 'contents/image/OCR_noise.png', alt: 'C형 간염 Q&A 원본 표와 반복 노이즈가 발생한 OCR 결과', caption: '공통 스트레스 사례: 1339매뉴얼/감염병/C형 간염 Q&A' }, side: { kicker: 'Failure Modes', title: '확인 대상', items: ['반복 노이즈의 저장·검색 문맥 증폭', '표 구조 손실에 따른 질문·답변 관계 왜곡', '읽기 순서 오류에 따른 후속 응답 근거 왜곡'], note: '헤더·푸터 확인 · 회귀 테스트 · 사람 검수 분리' } },
-
+    {
+      type: "image",
+      label: "Problem",
+      title: "고밀도 표 문서의 OCR 신뢰성 문제",
+      lead: "PDF OCR은 텍스트 추출 외에 표 구조 복원, 읽기 순서 보존 등등 여러 기능이 필요함. \n OCR 오류난 결과물은 RAG 구성, 임베딩 모델에 성능 저하를 일으킴",
+      image: {
+        src: "contents/image/OCR_noise.png",
+        alt: "보도자료에서 노이즈가 반복한 사례",
+        caption: "공통 스트레스 사례: 보도자료/0015_2022/[3.11.보도참고자료] 코로나19 국내 발생 및 예방접종 현황.pdf",
+      },
+      side: {
+        // kicker: "Failure Modes",
+        title: "실패 사례",
+        items: [
+          { text: "노이즈 반복 출력" },
+          { text: "표 구조 손실" },
+          { text: "페이지 읽기 순서 오류" },
+        ],
+        note: "",
+      },
+    },
     /* 근거: contents/00_문제정의.md, contents/02-01_LlamaParser.md */
-    { type: 'cards', label: 'OCR Candidates', title: '4개 OCR 후보와 파이프라인', lead: '외부 SaaS 대안과 자체 운영 후보의 역할 분리', columns: 3, cards: [{ icon: '01', title: 'LlamaParser', desc: '복잡 PDF의 초기 SaaS 대안. 비용·데이터 유출·서버 탑재 제약으로 운영 후보 제외', tags: ['외부 SaaS'] }, { icon: '02', title: 'DeepSeekOCR2', desc: '시각 인코더 단계에서 문서 읽기 순서 추론을 시도하는 OCR용 VLM', tags: ['OCR VLM'] }, { icon: '03', title: 'Gemma4·Paddle', desc: 'Gemma4 직접 OCR 실험 경로와 PaddleOCR-VL-1.6 기반 현재 기본 경로', tags: ['자체 파이프라인'] }] },
-
+    {
+      type: "cards",
+      label: "OCR Candidates",
+      title: "OCR 파이프라인",
+      lead: "OCR SaaS와 오픈소스 OCR 모델 소개",
+      columns: 2,
+      cards: [
+        {
+          icon: "01",
+          title: "LlamaParser",
+          desc: "OCR 파이프라인이 회사 내부에 없었던 과거에서 사용. 비용, 데이터 유출, 서버 탑재 명목으로 OCR 파이프라인에서 제외",
+          tags: ["외부 OCR SaaS"],
+        },
+        {
+          icon: "02",
+          title: "DeepSeekOCR2",
+          desc: "시각 인코더 단계에서 문서 읽기 순서 추론을 시도하는 OCR용 VLM",
+          tags: ["OCR VLM"],
+        },
+        {
+          icon: "03",
+          title: "Gemma4 12B 직접 OCR",
+          desc: "PaddleOCR 아키텍처와 유사하지만, 모든 과정을 Gemma4 12B으로 대체",
+          tags: ["실험 중단", "범용 VLM"],
+        },
+        {
+          icon: "04",
+          title: "PaddleOCR-VL-1.6 + Gemma4",
+          desc: "현재 운영·개발 기본 경로",
+          tags: ["현재 기본 경로", "OCR VLM"],
+        },
+      ],
+    },
     /* 근거: contents/02-02.DeepSeekOCR2.md, contents/image/DeepSeekOCR2_architecture.png */
-    { type: 'image', label: 'OCR Candidates', title: 'DeepSeekOCR2 구조', lead: 'Visual Token → DeepEncoder V2 → DeepSeek-MoE Decoder → Markdown/Text', image: { src: 'contents/image/DeepSeekOCR2_architecture.png', alt: 'DeepSeekOCR2의 visual tokenizer, DeepEncoder V2, decoder 구조', caption: 'Visual Token은 양방향 attention, Causal Flow Query는 모든 Visual Token과 이전 Query 참조' }, side: { kicker: 'Architecture', title: '처리 흐름', items: ['SAM + Conv 기반 Vision Tokenizer의 시각 토큰 압축', 'Qwen2 500M 기반 DeepEncoder V2의 읽기 순서 재구성', 'DeepSeek-MoE Decoder의 Markdown·Text 출력'], note: 'Visual Token: 양방향 attention · Query: causal attention' }, footnote: '출처: DeepSeek-OCR 2: Visual Causal Flow' },
-
+    {
+      type: "image",
+      label: "OCR Candidates",
+      title: "DeepSeekOCR2 구조",
+      lead: "Visual Token → DeepEncoder V2 → DeepSeek-MoE Decoder → Markdown/Text",
+      image: {
+        src: "contents/image/DeepSeekOCR2_architecture.png",
+        alt: "DeepSeekOCR2의 visual tokenizer, DeepEncoder V2, decoder 구조",
+        caption:
+          "내부에서 visual token은 bidirectional attention, query token은 causal attention을 취함.",
+      },
+      side: {
+        kicker: "Architecture",
+        title: "처리 흐름",
+        items: [
+          { text: "SAM + Conv 기반 Vision Tokenizer : 시각 토큰 구성 및 토큰 압축" },
+          { text: "Qwen2 500M Encoder : Query token과 visual token concat 후 self attention" },
+          { text: "DeepSeek-3B : markdown 형태로 파싱" },
+         ],
+        note: "출처: DeepSeek-OCR 2: Visual Causal Flow",
+      }
+    },
     /* 근거: contents/02-04.Gemma_OCR_파이프라인.md, contents/image/gemma4_ocr_pipeline.drawio.svg */
-    { type: 'image', label: 'OCR Candidates', title: 'Gemma4 12B 직접 OCR 파이프라인', lead: '단일 OCR 모델이 아닌 레이아웃 탐지·영역별 OCR·읽기 순서 조립의 복합 경로', image: { src: 'contents/image/gemma4_ocr_pipeline.drawio.svg', alt: 'Gemma4 직접 OCR의 레이아웃 탐지, polygon crop, OCR, 조립 흐름', caption: 'PP-DocLayoutV3 → polygon crop → 영역별 Gemma4 OCR → 검증·조립 → 저장' }, side: { kicker: 'Pipeline', title: '단계별 역할', items: ['레이아웃 탐지: 영역 유형·좌표·순서 후보 생성', 'Polygon crop: 영역별 이미지와 좌표 변환 정보 생성', 'Gemma4 OCR: 역할별 원시 응답 생성', '검증·조립: 오류 검사와 페이지 결과 구성'], note: '실험 후 중단 · 크롭 정보 손실·노이즈 증폭·운영 비용' }, footnote: '실험 후 중단 경로' },
-
+    {
+      type: "image",
+      label: "OCR Candidates",
+      title: "Gemma4 OCR 파이프라인",
+      lead: "Gemma4 VLM으로 모든 OCR 파이프라인 구성. 레이아웃 객체 탐지 외 모든 과정을 Gemma4 사용",
+      image: {
+        src: "contents/image/gemma4_ocr_pipeline.drawio.svg",
+        alt: "Gemma4 직접 OCR의 레이아웃 탐지, polygon crop, OCR, 조립 흐름",
+        caption:
+          "PP-DocLayoutV3 → polygon crop → 영역별 OCR → 검증·조립 → 저장",
+      },
+      side: {
+        kicker: "Pipeline",
+        title: "단계별 역할",
+        items: [
+          { text: "PP-DocLayoutV3: 레이아웃 객체 탐지 / 영역 유형·좌표·순서 후보 생성" },
+          { text: "Polygon crop: 영역별 이미지와 좌표 변환 정보 생성" },
+          { text: "영역별 OCR : 각 레이아웃별로 Gemma4를 이용해 OCR" },
+          { text: "검증·조립: Gemma4로 OCR 결과 품질 분석 및 재시도" , conclusion :"현재 실험 후 중단. 노이즈 증폭 및 속도 저하 이슈"}
+        ],
+      },
+    },
     /* 근거: contents/02-03.PaddleOCR-VL-1.6.md, contents/image/PaddleOCR-VL-1.6_architecture.png */
-    { type: 'image', label: 'OCR Candidates', title: 'PaddleOCR-VL-1.6 구조', lead: 'PP-DocLayoutV3의 레이아웃 분석과 영역별 구조화 파싱', image: { src: 'contents/image/PaddleOCR-VL-1.6_architecture.png', alt: 'PaddleOCR-VL-1.6의 문서 파싱, data engine, progressive post-training 구조', caption: 'PP-DocLayoutV3 → 영역별 파싱 → Text/Table/Formula/Chart/Seal → Markdown/JSON' }, side: { kicker: 'Architecture', title: '문서 파싱 경로', items: ['PP-DocLayoutV3: 영역 위치·종류·읽기 순서 분석', 'Native Resolution Visual Encoder: 영역 종횡비·해상도 유지', 'Adaptive MLP Connector: 시각 토큰과 언어 모델 입력 연결', 'ERNIE-4.5-0.3B: 구조화된 인식 결과 출력'], note: '이번 발표에서는 구조·실험 결과의 연결만 다룸' }, footnote: '출처: PaddleOCR-VL-1.6: Expanding the Frontier of Document Parsing...' },
-
+    {
+      type: "image",
+      label: "OCR Candidates",
+      title: "PaddleOCR-VL-1.6 구조",
+      lead: "PP-DocLayoutV3의 레이아웃 분석과 영역별 구조화 파싱",
+      image: {
+        src: "contents/image/PaddleOCR-VL-1.6_architecture.png",
+        alt: "PaddleOCR-VL-1.6의 문서 파싱, data engine, progressive post-training 구조",
+        caption:
+          "PP-DocLayoutV3 → 영역별 크롭 → Text/Table/Formula/Chart/Seal 종류 별 텍스트 추출→ Markdown/JSON",
+      },
+      side: {
+        kicker: "Architecture",
+        title: "문서 파싱 경로",
+        items: [
+          { text: "PP-DocLayoutV3: 레이아웃 객체 탐지 / 영역 유형·좌표·순서 후보 생성" },
+          { text: "Native Resolution Visual Encoder: 크롭 이미지에서 visual token 생성" },
+          { text: "Adaptive MLP Connector : visual token 변환" },
+          { text: "ERNIE-4.5-0.3B: 구조화된 크롭 이미지에서 텍스트 파싱" },
+        ],
+        note: "출처 : PaddleOCR-VL-1.6: Expanding the Frontier of Document"
+      }
+    },
     /* 근거: contents/03.OCR파이프라인_공통구조.md, contents/image/dsocr_gemma4_ocr_pipeline.svg */
-    { type: 'image', label: 'Pipelines', title: 'DeepSeekOCR2 + Gemma4 12B 후처리', lead: 'OCR 결과 결함은 후처리만으로 복구하기 어려운 경로', image: { src: 'contents/image/dsocr_gemma4_ocr_pipeline.svg', alt: 'DeepSeekOCR2와 Gemma4 12B 후처리 파이프라인', caption: '원본 구현 다이어그램' }, side: { kicker: 'Issue Analysis', title: '확인된 문제', items: ['DeepSeekOCR2 결과의 반복 노이즈·오탈자 출력', '후처리만으로 표 구조·셀 관계 복원 한계', '이미지 재입력에 따른 처리 시간 증가'], note: 'OCR 단계 품질이 후처리 품질의 상한 결정' } },
-
-    /* 근거: contents/02-04.Gemma_OCR_파이프라인.md, contents/image/gemma4_ocr_pipeline.drawio.svg */
-    { type: 'image', label: 'Pipelines', title: 'Gemma4 12B 직접 OCR의 중단 사유', lead: '크롭·검증·조립 단계가 늘어날수록 오류 지점과 운영 부담 증가', image: { src: 'contents/image/gemma4_ocr_pipeline.drawio.svg', alt: 'Gemma4 직접 OCR의 복합 처리 흐름', caption: '원본 구현 다이어그램' }, side: { kicker: 'Stop Decision', title: '중단 근거', items: ['크롭 결합 순서와 다단 문서 조립 문제', '분할 표의 행·열·병합 셀 정보 손실', '그럴듯한 오류의 자동 검증 한계', '영역 수에 비례한 요청·검증·재현 관리 비용'], note: 'PDF 데이터 기반 파인튜닝 필요성 판단' } },
-
+    {
+      type: "image",
+      label: "Pipelines",
+      title: "DeepSeekOCR2 + Gemma4 12B 후처리",
+      lead: "OCR 결과물의 결함이 후처리 품질에 악영향",
+      image: {
+        src: "contents/image/dsocr_gemma4_ocr_pipeline.svg",
+        alt: "DeepSeekOCR2와 Gemma4 12B 후처리 파이프라인",
+        caption: "DeepSeekOCR2 OCR 결과를 Gemma4 12B가 후처리하는 경로",
+      },
+      side: {
+        kicker: "Failure Chain",
+        title: "OCR의 복잡한 결함은 후처리에서 처리할 수 없음.",
+        flow: [
+          { title: "확인된 문제", text: "반복 노이즈와 오탈자 출력" },
+          { title: "원인 분석", text: "손상된 표 구조·셀 관계는 후처리만으로 안정적 복원이 어려움" },
+          { text: "", conclusion: "후처리는 오탈자 수정에는 유효하나, 노이즈, 깨진 표 같이 복잡한 구조는 복구할 수 없다."}
+          // { title: "파이프라인 영향", text: "이미지 재입력으로 처리 시간이 늘고, OCR 정본 품질이 후처리 품질의 상한을 결정" },
+        ],
+        
+        // note: "후처리는 정리·검증에는 유효하지만, 손상된 원문 의미를 보장하지 못함",
+      },
+    },
     /* 근거: contents/03.OCR파이프라인_공통구조.md, contents/image/paddleocr_gemma4_ocr_pipeline.drawio.svg */
-    { type: 'image', label: 'Pipelines', title: 'PaddleOCR-VL-1.6 + Gemma4 12B 후처리', lead: 'PaddleOCR-VL-1.6을 OCR 정본으로 둔 현재 운영·개발 기본 경로', image: { src: 'contents/image/paddleocr_gemma4_ocr_pipeline.drawio.svg', alt: 'PaddleOCR-VL-1.6과 Gemma4 12B 후처리 파이프라인', caption: '원본 구현 다이어그램' }, side: { kicker: 'Current Path', title: '역할 분리', items: ['PaddleOCR-VL-1.6: OCR 정본과 구조화 출력 생성', 'Gemma4 12B: 보수적 정리·검증 역할', '동일 문서·조건의 Paddle 단독 경로 추가 측정'], note: '품질·헤더/푸터·처리 시간·운영 비용 기준 비교' } },
-
+    {
+      type: "image",
+      label: "Pipelines",
+      title: "PaddleOCR-VL-1.6 + Gemma4 12B 후처리",
+      lead: "DeepSeekOCR2 -> PaddleOCR-VL-1.6 모듈 교체 / 다양한 확장자 파싱 기능 제공",
+      image: {
+        src: "contents/image/paddleocr_gemma4_ocr_pipeline.drawio.svg",
+        alt: "PaddleOCR-VL-1.6과 Gemma4 12B 후처리 파이프라인",
+        caption: "현재 OCR 파이프라인",
+      },
+      side: {
+        kicker: "Current Path",
+        title: "역할 분리",
+        items: [
+          { text: "PaddleOCR-VL-1.6" },
+          { text: "Gemma4 12B" }
+        ],
+      },
+    },
+    /* 근거: contents/00_문제정의.md (초기 가설), contents/04.OCR기술_벤치마크_성능비교.md (검증 대상과 해석 기준) */
+    {
+      type: "cards",
+      label: "Benchmarks",
+      title: "검증 전 초기 가설",
+      lead: "PaddleOCR의 구조화 OCR 결과에 Gemma4 후처리를 더하면 문서 파싱 품질이 가장 높을 것으로 예상",
+      columns: 3,
+      cards: [
+        {
+          icon: "01",
+          title: "예상 결과",
+          desc: "PaddleOCR-VL-1.6 + Gemma4 12B 후처리 경로가 가장 우수할 것으로 가정",
+        },
+        {
+          icon: "02",
+          title: "예상 근거",
+          desc: "Gemma4 후처리가 반복 노이즈를 줄이고 표 구조 복원을 보완할 것으로 기대",
+        },
+        {
+          icon: "03",
+          title: "두 벤치마크 비교",
+          desc: "KDoc-OCRBench-V2와 OmniDocBench에서 Paddle 단독·Paddle + Gemma4 파이프라인 성능을 각각 비교",
+        },
+      ],
+      note: "가설은 벤치마크 결과를 보기 전의 예상이며, 결과 해석과 구분한다.",
+    },
     /* 근거: contents/04.OCR기술_벤치마크_성능비교.md, contents/image/OmniDocBench_pdf_example.png */
-    { type: 'image', label: 'Benchmarks', title: 'OmniDocBench', lead: '본문·표·표 구조·읽기 순서·수식 보존의 전반적 문서 파싱 평가', image: { src: 'contents/image/OmniDocBench_pdf_example.png', alt: 'OmniDocBench PDF 페이지 예시', caption: 'PDF 예시' }, side: { kicker: 'Evaluation', title: '평가 지표', items: ['본문: Edit_dist', '표: TEDS·TEDS_structure_only·Edit_dist', '읽기 순서: Edit_dist', '수식: Edit_dist'], note: '총 1,651 PDF · 데이터 규모·품질·유형 편중 한계' }, footnote: '한계 출처: References [6]–[9] · 실제 스캔 문서 평가 범위 제한' },
-
-    /* 근거: contents/04.OCR기술_벤치마크_성능비교.md, contents/image/KDocBench_pdf_example.png */
-    { type: 'image', label: 'Benchmarks', title: 'KDoc-OCRBench-V2', lead: '한국어 PDF OCR의 present·table·absent·baseline 단위 테스트', image: { src: 'contents/image/KDocBench_pdf_example.png', alt: 'KDoc-OCRBench-V2 표 문서 페이지 예시', caption: '표 문서 예시' }, side: { kicker: 'Unit Tests', title: '카테고리 구성', items: ['table 49,115건: 셀과 인접·헤더 관계 확인', 'present 6,290건: 특정 텍스트 존재 확인', 'absent 792건: 헤더·푸터 미출력 확인', 'baseline 849건: 빈 출력·반복 노이즈 확인'], note: '공식 단순평균과 가중 통과율 분리 해석' }, footnote: '콘텐츠 평가 대상: present·table·absent 56,197건' },
-
+    {
+      type: "image",
+      label: "Benchmarks",
+      title: "OmniDocBench",
+      lead: "본문·표·표 구조·읽기 순서·수식 보존의 전반적 문서 파싱 평가",
+      image: {
+        src: "contents/image/OmniDocBench_pdf_example.png",
+        alt: "OmniDocBench PDF 페이지 예시",
+        caption: "PDF 예시",
+      },
+      side: {
+        kicker: "Evaluation",
+        title: "평가 지표",
+        items: [
+          { text: "본문: Edit_dist" },
+          { text: "표: TEDS·TEDS_structure_only·Edit_dist" },
+          { text: "읽기 순서: Edit_dist" },
+          { text: "수식: Edit_dist" },
+        ],
+        note: "총 1,651 PDF · 데이터 규모·품질·유형 편중 한계",
+      }
+    },
+    /* 근거: contents/reports/11-12_OCR_벤치마크_평가_범위와_해석_기준.md, contents/reports/성능_지표_계산_방식과_벤치마크_한계.md */
+    {
+      type: "cards",
+      label: "Benchmarks",
+      title: "OmniDocBench 지표",
+      columns: 3,
+      cards: [
+        {
+          icon: "↓",
+          title: "Edit_dist",
+          desc: "정규화 편집 거리. 본문·읽기 순서·수식의 정답 대비 차이로, **0에 가까울수록 좋음**",
+          tags: ["오류 거리"],
+        },
+        {
+          icon: "↑",
+          title: "TEDS",
+          desc: "HTML 표의 행·열·병합 구조와 셀 내용을 함께 비교하는 유사도로, **1에 가까울수록 좋음**",
+          tags: ["표 구조 + 내용"],
+        },
+        {
+          icon: "↑",
+          title: "TEDS_structure_only",
+          desc: "셀 텍스트를 제외하고 행·열·병합 구조만 비교한다. TEDS와 함께 오류 성격을 구분한다",
+          tags: ["표 구조"],
+        },
+      ],
+      note: "CDM은 렌더링 기반 수식 지표이나, 현재 실행 환경에서는 TeX Live 부재로 비활성화되어 수식은 Edit_dist만 사용",
+    },
     /* 근거: contents/04.OCR기술_벤치마크_성능비교.md */
-    { type: 'comparison-table', label: 'Benchmarks', title: 'OmniDocBench 결과', lead: 'PaddleOCR-VL-1.6 단독의 본문·표·읽기 순서·수식에서 비교 대상 중 최고 결과', columns: ['지표', 'Paddle 단독', 'Paddle + Gemma', '해석'], highlightColumn: 1, rows: [['본문 Edit↓', '0.049', '0.103', 'Gemma 결합 후 악화'], ['표 TEDS↑', '0.931', '0.931', '개선 없음'], ['읽기 순서 Edit↓', '0.110', '0.168', 'Gemma 결합 후 악화'], ['수식 Edit↓', '0.062', '0.093', 'Gemma 결합 후 악화']], note: 'DeepSeekOCR2 단독: 본문 0.166 · 표 TEDS 0.518 · 읽기 순서 0.211 · 수식 0.173' },
-
+    {
+      type: "comparison-table",
+      label: "Benchmarks",
+      title: "OmniDocBench 결과",
+      lead: "PaddleOCR 단독이 본문·표·읽기 순서·수식에서 세 경로 중 가장 좋은 결과",
+      columns: ["지표", "Paddle 단독", "Paddle + Gemma", "DeepSeekOCR2", "비고"],
+      highlightColumn: 1,
+      rows: [
+        ["본문 Edit↓", "0.049", "0.103", "0.166", "Paddle 단독 우세 · Gemma 결합 후 성능 저하"],
+        ["표 TEDS↑", "0.931", "0.931", "0.518", "Paddle 단독 우세 · Gemma 결합에도 개선 없음"],
+        ["읽기 순서 Edit↓", "0.110", "0.168", "0.211", "Paddle 단독 우세 · Gemma 결합 후 성능 저하"],
+        ["수식 Edit↓", "0.062", "0.093", "0.173", "Paddle 단독 우세 · Gemma 결합 후 성능 저하"],
+      ],
+      note: "Edit_dist는 낮을수록, TEDS는 높을수록 좋음 · Paddle + Gemma는 표 TEDS 개선 없이 나머지 오류 지표가 증가",
+    },
+    /* 근거: contents/04.OCR기술_벤치마크_성능비교.md, contents/image/KDocBench_pdf_example.png */
+    {
+      type: "image",
+      label: "Benchmarks",
+      title: "KDoc-OCRBench-V2",
+      lead: "한국어 PDF OCR의 present·table·absent·baseline 단위 테스트",
+      image: {
+        src: "contents/image/KDocBench_pdf_example.png",
+        alt: "KDoc-OCRBench-V2 표 문서 페이지 예시",
+        caption: "표 문서 예시",
+      },
+      side: {
+        kicker: "Unit Tests",
+        title: "카테고리 구성",
+        items: [
+          { text: "table - 49,115건" },
+          { text: "present - 6,290건" },
+          { text: "absent - 792건" },
+          { text: "baseline - 849건" },
+        ],
+        note: "총 56,197건"
+      },
+    },
+    /* 근거: contents/reports/11-12_OCR_벤치마크_평가_범위와_해석_기준.md, contents/reports/성능_지표_계산_방식과_벤치마크_한계.md */
+    {
+      type: "comparison-table",
+      label: "Benchmarks",
+      title: "KDoc 지표 설명",
+      columns: ["지표", "확인 대상", "비고"],
+      highlightColumn: -1,
+      rows: [
+        [
+          "present",
+          "특정 텍스트가 출력에 존재하는가?",
+          "문장 순서, 문맥 평가 불가",
+        ],
+        [
+          "table",
+          "특정 셀 선택 후 이웃 셀이 정확하게 출력되었는가?",
+          "표 구조 관계가 모두 맞아야 통과",
+        ],
+        [
+          "absent",
+          "앞·끝 300자의 header, footer를 미출력하였는가?",
+          "내용을 적게 출력한 경우 유리할 수 있음",
+        ],
+        [
+          "baseline",
+          "빈 출력·반복 노이즈·깨진 출력이 존재하는가?",
+          "출력 정상 여부 판독",
+        ],
+      ],
+    },
     /* 근거: contents/04.OCR기술_벤치마크_성능비교.md, contents/appendix_벤치마크_설명.md */
-    { type: 'comparison-table', label: 'Benchmarks', title: 'KDoc-OCRBench-V2 결과 해석', lead: '공식 단순평균은 DeepSeek 우세, 콘텐츠 56,197건 기준 가중 통과율은 Paddle 우세', columns: ['지표', 'Paddle 단독', 'DeepSeek 단독', '해석'], highlightColumn: 1, rows: [['공식 단순평균', '61.7%', '66.3%', '4개 카테고리 균등 평균'], ['가중 통과율', '46.6%', '22.7%', '콘텐츠 평가 기준'], ['통과 / 전체', '26,185 / 56,197', '12,782 / 56,197', 'baseline 849건 제외'], ['table 통과율', '43.6%', '17.4%', '49,115건 · 전체의 87.4%']], note: 'baseline: 빈 출력·반복 노이즈의 출력 정상성 지표 · 한 점수만으로 전체 품질의 절대 우열 단정 불가' },
-
-    /* 근거: contents/03-01_PaddleOCR-VL-1.6_구조와학습전략.md (TODO 항목) */
-    { type: 'cards', label: 'Analysis', title: 'PaddleOCR-VL-1.6 학습 전략 — 근거 보강 예정', lead: '벤치마크 결과 해석을 위한 원 논문 근거 인용과 세부 해석의 임시 자리', columns: 3, cards: [{ icon: 'TODO', title: 'Under-Optimized Region Driven Data Engine', desc: 'TODO: boundary-fragile·coverage-sparse·unreliable-supervision 영역의 정의와 데이터 구성 근거 보강', tags: ['논문 근거 필요'] }, { icon: 'TODO', title: 'CPT → SFT → RL', desc: 'TODO: 점진적 후학습의 단계별 목적과 성능 기여 근거 보강', tags: ['논문 근거 필요'] }, { icon: 'TODO', title: '발표 반영 기준', desc: 'TODO: 학습 전략·아키텍처 성능 원인 설명은 근거 확정 후 반영', tags: ['보강 예정'] }] },
-
-    /* 근거: contents/03-01_PaddleOCR-VL-1.6_구조와학습전략.md (TODO 항목), contents/04.OCR기술_벤치마크_성능비교.md */
-    { type: 'comparison-table', label: 'Analysis', title: '구조와 성능 원인 연결 — 분석 보강 예정', lead: '두 벤치마크 결과와 아키텍처 설계 의도를 연결하기 위한 임시 분석 틀', columns: ['대상', '설계·의도', '현재 결과', '발표용 연결 근거'], highlightColumn: 3, rows: [['PaddleOCR-VL-1.6', '레이아웃 분석·영역별 파싱', 'OmniDocBench 본문·표·읽기 순서·수식 우세', 'TODO: 구조가 성능에 기여한 논문 근거 보강'], ['DeepSeekOCR2', 'Visual Causal Flow 기반 읽기 순서 재구성', 'OmniDocBench 핵심 항목에서 Paddle 대비 열세', 'TODO: 설계 의도와 실제 결과 차이 분석'] ], note: '현재 결과를 설계 효과의 인과 근거로 단정하지 않음 · 원 논문·추가 실험 근거 보강 후 확정' },
-
+    {
+      type: "comparison-table",
+      label: "Benchmarks",
+      title: "KDoc-OCRBench-V2 결과",
+      lead: "공식 단순평균은 DeepSeekOCR2가 높지만, 표·본문 관련 항목에서는 Paddle 경로가 높음",
+      columns: ["지표", "Paddle 단독", "Paddle + Gemma", "DeepSeekOCR2", "비고"],
+      highlightColumn: 1,
+      rows: [
+        ["present", "70.9%", "72.2%", "55.5%", ""],
+        ["table", "43.6%", "43.6%", "17.4%", ""],
+        ["absent", "38.4%", "39.0%", "96.2%", ""],
+        ["baseline", "94.0%", "95.1%", "96.0%", ""],
+        ["산술평균(공식)", "61.7%", "62.5%", "66.3%", "4개 카테고리 균등 평균"],
+        ["가중평균", "46.6%", "46.7%", "22.7%", "각 카테고리 비율로 가중치 곱함"],
+      ],
+    },
+    /* 근거: contents/appendix_PaddleOCR-VL-1.6_DeepSeekOCR2_성능차이비교.md */
+    {
+      type: "cards",
+      label: "Analysis",
+      title: "PaddleOCR-VL-1.6의 성능 차이 분석",
+      lead: "학습 약점 보강과 문서 구조 처리 차이가 성능 차이의 요인으로 추측됨.",
+      columns: 3,
+      cards: [
+        {
+          icon: "01",
+          title: "Under-Optimized Region",
+          desc: "1.5에서 오류가 난 문서를 분석해 이미지 왜곡, 복잡한 표 / 희귀 한자 / 차트의 커버리지, 라벨 신뢰도 약점을 찾아 데이터를 재구성",
+          tags: ["학습 데이터"],
+        },
+        {
+          icon: "02",
+          title: "Progressive Post-Training",
+          desc: "아키텍처는 1.5를 유지하고, 오류 사례를 대상으로 **CPT → SFT → RL** 순서의 Progressive Post-Training으로 취약 영역을 보강",
+          tags: ["학습 전략"],
+        },
+        {
+          icon: "03",
+          title: "Architecture",
+          desc: "PP-DocLayoutV3가 Decoder의 부담을 해소시킴.",
+          tags: [""],
+        },
+      ],
+    },
+        /* 근거: contents/00_문제정의.md, contents/04.OCR기술_벤치마크_성능비교.md, contents/05.추후작업.md */
+    {
+      type: "key-takeaways",
+      label: "Conclusion",
+      title: "결론",
+      items: [
+        {
+          title: "가설 검증",
+          desc: "초기 가설, PaddleOCR + Gemma4 조합 OCR 파이프라인이 모든 성능 상 우수할 것이라는 초기 가설과 달리 PaddleOCR 단독 파이프라인이 우수",
+        },
+        {
+          title: "현재 결과",
+          desc: "OmniDocBench에서 Paddle 단독 파이프라인이 우세 / KDoc-OCRBench-V2에서는 두 파이프라인 성능 유사",
+        },
+        {
+          title: "운영 결정",
+          desc: "OCR 파이프라인에서 Gemma4 후처리 과정 제거 및 PaddleOCR 단독 모듈로 운영",
+        },
+      ],
+    },
     /* 근거: contents/05.추후작업.md */
-    { type: 'roadmap', label: 'Next Steps', title: '추후 작업', lead: '현재 기본 경로 유지·보완 후 PaddleOCR-VL-1.6 단독과 비교 검증', columns: 4, phases: [{ period: '현재', title: '기본 경로', status: 'current', statusLabel: '운영·개발', items: ['Paddle를 OCR 정본으로 사용', 'Gemma는 보수적 정리·검증'] }, { period: '다음', title: '헤더·푸터', status: 'next', statusLabel: '보완', items: ['제거 로직 수정', '표·본문 회귀 검증'] }, { period: '다음', title: '단독 경로 비교', status: 'next', statusLabel: '검증', items: ['동일 문서·조건 측정', '품질·시간·비용 비교'] }, { period: '후속', title: '운영 측정', status: 'next', statusLabel: '기록', items: ['GPU/VRAM·비용·재시도율', '프롬프트·옵션·표준편차'] }] },
-
-    /* 근거: contents/00_문제정의.md, contents/04.OCR기술_벤치마크_성능비교.md, contents/05.추후작업.md */
-    { type: 'key-takeaways', label: 'Conclusion', title: '결론', lead: '현재 운영 경로와 현재 성능 결과의 구분', items: [{ title: '초기 가설', desc: 'PaddleOCR-VL-1.6 + Gemma4 12B 후처리의 최고 성능 예상' }, { title: '현재 결과', desc: 'OmniDocBench에서 Paddle 단독 우세, Gemma 결합의 일반적 개선 근거 부재' }, { title: '운영 결정', desc: 'Paddle + Gemma 기본 경로 유지 후 Paddle 단독과 추가 비교를 통한 유지·조정 결정' }] },
-
+    {
+      type: "roadmap",
+      label: "Next Steps",
+      title: "9월 작업 일정",
+      lead: "현재 기능 기준으로 파싱 서버를 리팩토링",
+      columns: 2,
+      phases: [
+        {
+          period: "9월 1주차",
+          title: "OCR 파이프라인 이슈 해결",
+          status: "next",
+          statusLabel: "Week 1",
+          items: [
+            "헤더·푸터 제거 로직 보완",
+            "이슈 해결 후 벤치마크 데이터셋 테스트",
+            "Gemma4 후처리 과정 제거"
+          ],
+        },
+        {
+          period: "9월 2주차",
+          title: "파싱 서버 리팩토링",
+          status: "next",
+          statusLabel: "Week 2",
+          items: ["현재 기능 기준으로 파싱 서버 수정"],
+        },
+      ],
+    },
     /* 근거: contents/01_목차.md (발표 일자); 연락처 원본 없음 */
-    { type: 'qna', title: 'Q & A', subtitle: '질문 및 검증 관점 공유', contact: [{ label: 'Contact', value: 'TODO: 발표자 연락처 확인 필요' }] }
-
+    {
+      type: "qna",
+      title: "Q & A",
+      subtitle: "질문 및 검증 관점 공유",
+    },
     /* 근거: contents/papers/DeepSeek-OCR 2: Visual Causal Flow.pdf, contents/papers/PaddleOCR-VL-1.6: Expanding the Frontier of Document.pdf, contents/appendix_벤치마크_설명.md */
-    ,{ type: 'comparison-table', label: 'References', title: 'References', lead: '발표에 사용한 논문·벤치마크·내부 실험 자료', columns: ['No.', 'Reference'], highlightColumn: -1, rows: [
-      ['[1]', 'Wei, H., Sun, Y., & Li, Y. (2026). DeepSeek-OCR 2: Visual Causal Flow. arXiv:2601.20552.'],
-      ['[2]', 'Zhang, Z., et al. (2026). PaddleOCR-VL-1.6: Expanding the Frontier of Document Parsing with Under-Optimized Region Refinement and Progressive Post-Training. arXiv:2606.03264.'],
-      ['[3]', 'OpenDataLab. OmniDocBench. Document parsing benchmark dataset.'],
-      ['[4]', 'ONTHEIT. KDoc-OCRBench-V2. Korean PDF OCR benchmark dataset.'],
-      ['[5]', '내부 실험 자료: 문제정의, OCR 파이프라인 공통구조, OCR 기술 벤치마크 성능비교, 벤치마크 설명, 추후작업.']
-    ], note: '이미지 출처: [1]·[2]의 구조 이미지 및 내부 파이프라인·실험 자료' },
-
+    {
+      type: "comparison-table",
+      label: "References",
+      title: "References",
+      lead: "발표에 사용한 논문·벤치마크·내부 실험 자료",
+      columns: ["No.", "Reference"],
+      highlightColumn: -1,
+      rows: [
+        [
+          "[1]",
+          "Wei, H., Sun, Y., & Li, Y. (2026). DeepSeek-OCR 2: Visual Causal Flow. arXiv:2601.20552.",
+        ],
+        [
+          "[2]",
+          "Zhang, Z., et al. (2026). PaddleOCR-VL-1.6: Expanding the Frontier of Document Parsing with Under-Optimized Region Refinement and Progressive Post-Training. arXiv:2606.03264.",
+        ],
+        [
+          "[3]",
+          "OpenDataLab. OmniDocBench. Document parsing benchmark dataset.",
+        ],
+        ["[4]", "ONTHEIT. KDoc-OCRBench-V2. Korean PDF OCR benchmark dataset."],
+        [
+          "[5]",
+          "내부 실험 자료: 문제정의, OCR 파이프라인 공통구조, OCR 기술 벤치마크 성능비교, 벤치마크 설명, 추후작업.",
+        ],
+      ],
+      note: "이미지 출처: [1]·[2]의 구조 이미지 및 내부 파이프라인·실험 자료",
+    },
     /* 근거: contents/appendix_벤치마크_설명.md */
-    { type: 'comparison-table', label: 'References', title: 'References — OmniDocBench Limitations', lead: 'OmniDocBench의 규모·데이터 품질·유형 편중·실제 스캔 문서 한계 출처', columns: ['No.', 'Reference'], highlightColumn: -1, rows: [
-      ['[6]', 'LlamaIndex. OmniDocBench Is Saturated: What\'s Next for OCR Benchmarks.'],
-      ['[7]', 'MinerU2.5-Pro: Pushing the Limits of Data-Centric Document Parsing at Scale. arXiv:2604.04771.'],
-      ['[8]', 'Real5-OmniDocBench: A Full-Scale Physical Reconstruction Benchmark for Robust Document Parsing in the Wild. arXiv:2603.04205.'],
-      ['[9]', 'How Far Is Document Parsing from Solved? PureDocBench: A Source-Traceable Benchmark across Clean, Degraded, and Real-World Settings. arXiv:2605.07492.']
-    ], note: '[6] 상위권 점수 포화·데이터 규모 · [7] 데이터 품질·유형 편중 · [8]–[9] 실제 스캔 문서 한계' }
-  ]
+    {
+      type: "comparison-table",
+      label: "References",
+      title: "References — OmniDocBench Limitations",
+      lead: "OmniDocBench의 규모·데이터 품질·유형 편중·실제 스캔 문서 한계 출처",
+      columns: ["No.", "Reference"],
+      highlightColumn: -1,
+      rows: [
+        [
+          "[6]",
+          "LlamaIndex. OmniDocBench Is Saturated: What's Next for OCR Benchmarks.",
+        ],
+        [
+          "[7]",
+          "MinerU2.5-Pro: Pushing the Limits of Data-Centric Document Parsing at Scale. arXiv:2604.04771.",
+        ],
+        [
+          "[8]",
+          "Real5-OmniDocBench: A Full-Scale Physical Reconstruction Benchmark for Robust Document Parsing in the Wild. arXiv:2603.04205.",
+        ],
+        [
+          "[9]",
+          "How Far Is Document Parsing from Solved? PureDocBench: A Source-Traceable Benchmark across Clean, Degraded, and Real-World Settings. arXiv:2605.07492.",
+        ],
+      ],
+      note: "[6] 상위권 점수 포화·데이터 규모 · [7] 데이터 품질·유형 편중 · [8]–[9] 실제 스캔 문서 한계",
+    },
+  ],
 };
