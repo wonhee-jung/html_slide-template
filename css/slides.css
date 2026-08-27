@@ -115,7 +115,9 @@ code {
 .slide-lead {
   margin-top: var(--sp-3);
   font-size: var(--fs-lead); line-height: var(--lh-snug); color: var(--c-muted);
-  max-width: 60ch;
+  max-width: none;
+  /* 자동 줄바꿈은 막고, data의 \n만 줄바꿈으로 표시한다. */
+  white-space: pre;
 }
 .title-block { flex: 0 0 auto; }
 .content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -194,6 +196,42 @@ code {
 .section-rule {
   width: 56px; height: 3px; margin-top: var(--sp-7); background: var(--c-blue-500);
 }
+
+/* ============================================================
+   contents
+   ============================================================ */
+.slide--contents .slide__body { padding: 0; }
+.contents-layout { display: grid; grid-template-columns: 36% 1fr; width: 100%; height: 100%; }
+.contents__panel {
+  display: flex; align-items: flex-start;
+  padding: 72px 0 0 92px;
+  background: var(--c-contents-panel); color: #fff;
+}
+.contents__panel h1 {
+  font-size: 52px; line-height: 1; letter-spacing: var(--ls-tight);
+  font-weight: var(--fw-bold);
+}
+.contents__main {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 28px; padding: 48px 92px 44px 116px;
+  background: var(--c-bg);
+}
+.contents__group-title {
+  display: flex; align-items: baseline; gap: 16px;
+  font-size: 27px; line-height: 1.2; color: var(--c-contents-ink);
+  font-weight: var(--fw-bold);
+}
+.contents__group-title span { font-size: 25px; font-variant-numeric: tabular-nums; }
+.contents__list { margin-top: 8px; }
+.contents__item {
+  display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: baseline;
+  padding-left: 22px; position: relative;
+  font-size: 18px; line-height: 1.65; color: var(--c-text);
+}
+.contents__item::before {
+  content: "•"; position: absolute; left: 1px; color: var(--c-contents-ink);
+}
+.contents__page { color: var(--c-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ============================================================
    3. cards
@@ -362,13 +400,42 @@ code {
   object-fit: contain; object-position: center;
   color-scheme: light;
 }
+.media-slide.is-clickable { cursor: zoom-in; }
+.image-lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  overflow: hidden; padding: 48px; background: rgb(3 11 26 / 88%);
+}
+.image-lightbox[hidden] { display: none; }
+.image-lightbox__image {
+  display: block; max-width: 100%; max-height: none;
+  object-fit: contain; background: #fff; color-scheme: light;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 45%);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none;
+}
+.image-lightbox__image.is-dragging { cursor: grabbing; }
+.image-lightbox__close {
+  width: 42px; height: 42px; border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%; background: rgb(0 0 0 / 25%); color: #fff;
+  font-size: 32px; font-weight: 300; line-height: 1; cursor: pointer;
+}
+.image-lightbox__controls {
+  position: fixed; top: 20px; right: 24px; z-index: 1;
+  display: flex; gap: 8px;
+}
+.image-lightbox__controls button {
+  width: 42px; height: 42px; border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%; background: rgb(0 0 0 / 25%); color: #fff;
+  font-size: 32px; font-weight: 300; line-height: 1; cursor: pointer;
+}
+.image-lightbox__controls button:hover, .image-lightbox__controls button:focus-visible { background: rgb(255 255 255 / 18%); }
 .media-slide__caption {
   flex: 0 0 auto; width: 100%; margin-top: var(--sp-3);
   font-size: var(--fs-xs); color: var(--c-muted); text-align: center;
 }
 .media-side {
-  display: flex; flex-direction: column; gap: var(--sp-4);
-  padding: var(--sp-5); background: var(--c-bg-alt);
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  padding: var(--sp-4); background: var(--c-bg-alt);
   border-left: 3px solid var(--c-accent); min-width: 0;
 }
 .media-side__kicker {
@@ -377,6 +444,22 @@ code {
 }
 .media-side__title { font-size: var(--fs-h3); font-weight: var(--fw-semibold); color: var(--c-heading); line-height: var(--lh-snug); }
 .media-side .dot-list li { font-size: var(--fs-sm); }
+.media-side__conclusion { display: block; margin-top: 2px; color: var(--c-navy-800); }
+.media-flow { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; }
+.media-flow__step {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--c-surface); border: var(--border-w) solid var(--c-border);
+  border-radius: var(--radius-sm);
+}
+.media-flow__label {
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label); color: var(--c-accent);
+}
+.media-flow__text { margin-top: 2px; font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--c-heading); }
+.media-flow__conclusion { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--c-navy-800); }
+.media-flow__step--text { padding: 0; background: transparent; border: 0; border-radius: 0; }
+.media-flow__step--text .media-flow__text { margin: 0; color: var(--c-muted); }
+.media-flow__arrow { display: grid; place-items: center; height: 14px; color: var(--c-blue-400); font-size: 17px; line-height: 1; }
 .media-side__note { margin-top: auto; font-size: var(--fs-sm); color: var(--c-muted); }
 
 /* ============================================================
@@ -481,7 +564,10 @@ code {
 .takeaway__title {
   font-size: var(--fs-h3); font-weight: var(--fw-semibold); color: var(--c-heading);
 }
-.takeaway__desc { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--c-muted); max-width: 76ch; }
+.takeaway__desc {
+  margin-top: var(--sp-2); font-size: 18px; letter-spacing: -0.02em;
+  color: var(--c-muted); max-width: none; white-space: nowrap;
+}
 
 /* ============================================================
    11. qna
