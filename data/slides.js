@@ -98,13 +98,13 @@ window.SLIDE_DATA = {
         },
         {
           icon: "03",
-          title: "Gemma4 12B 직접 OCR",
-          desc: "PaddleOCR 아키텍처와 유사하지만, 모든 과정을 Gemma4 12B으로 대체",
+          title: "Gemma4 12B OCR 파이프라인",
+          desc: "PaddleOCR-VL-1.6 아키텍처와 유사하지만, 모든 과정을 Gemma4 12B로 대체",
           tags: ["실험 중단", "범용 VLM"],
         },
         {
           icon: "04",
-          title: "PaddleOCR-VL-1.6 + Gemma4",
+          title: "PaddleOCR-VL-1.6 + Gemma4 12B",
           desc: "현재 운영·개발 기본 경로",
           tags: ["현재 기본 경로", "OCR VLM"],
         },
@@ -115,7 +115,7 @@ window.SLIDE_DATA = {
       type: "image",
       label: "OCR Candidates",
       title: "DeepSeekOCR2 구조",
-      lead: "Visual Token → DeepEncoder V2 → DeepSeek-MoE Decoder → Markdown/Text",
+      lead: "visual token → DeepEncoder V2 → DeepSeek-MoE Decoder → Markdown/Text",
       image: {
         src: "contents/image/DeepSeekOCR2_architecture.png",
         alt: "DeepSeekOCR2의 visual tokenizer, DeepEncoder V2, decoder 구조",
@@ -127,8 +127,8 @@ window.SLIDE_DATA = {
         title: "처리 흐름",
         items: [
           { text: "SAM + Conv 기반 Vision Tokenizer : 시각 토큰 구성 및 토큰 압축" },
-          { text: "Qwen2 500M Encoder : Query token과 visual token concat 후 self attention" },
-          { text: "DeepSeek-3B : markdown 형태로 파싱" },
+          { text: "Qwen2 500M Encoder : query token과 visual token 결합 후 self-attention" },
+          { text: "DeepSeek-3B : Markdown 형태로 파싱" },
          ],
         note: "출처: DeepSeek-OCR 2: Visual Causal Flow",
       }
@@ -137,11 +137,11 @@ window.SLIDE_DATA = {
     {
       type: "image",
       label: "OCR Candidates",
-      title: "Gemma4 OCR 파이프라인",
-      lead: "Gemma4 VLM으로 모든 OCR 파이프라인 구성. 레이아웃 객체 탐지 외 모든 과정을 Gemma4 사용",
+      title: "Gemma4 12B OCR 파이프라인",
+      lead: "Gemma4 12B VLM으로 OCR 파이프라인 구성. 레이아웃 객체 탐지 외 모든 과정에 Gemma4 12B 사용",
       image: {
         src: "contents/image/gemma4_ocr_pipeline.drawio.svg",
-        alt: "Gemma4 직접 OCR의 레이아웃 탐지, polygon crop, OCR, 조립 흐름",
+        alt: "Gemma4 12B OCR 파이프라인의 레이아웃 탐지, polygon crop, OCR, 조립 흐름",
         caption:
           "PP-DocLayoutV3 → polygon crop → 영역별 OCR → 검증·조립 → 저장",
       },
@@ -150,9 +150,9 @@ window.SLIDE_DATA = {
         title: "단계별 역할",
         items: [
           { text: "PP-DocLayoutV3: 레이아웃 객체 탐지 / 영역 유형·좌표·순서 후보 생성" },
-          { text: "Polygon crop: 영역별 이미지와 좌표 변환 정보 생성" },
-          { text: "영역별 OCR : 각 레이아웃별로 Gemma4를 이용해 OCR" },
-          { text: "검증·조립: Gemma4로 OCR 결과 품질 분석 및 재시도" , conclusion :"현재 실험 후 중단. 노이즈 증폭 및 속도 저하 이슈"}
+          { text: "polygon crop: 영역별 이미지와 좌표 변환 정보 생성" },
+          { text: "영역별 OCR : 각 레이아웃별로 Gemma4 12B를 이용해 OCR" },
+          { text: "검증·조립: Gemma4 12B로 OCR 결과 품질 분석 및 재시도" , conclusion :"현재 실험 후 중단. 노이즈 증폭 및 속도 저하 이슈"}
         ],
       },
     },
@@ -229,7 +229,7 @@ window.SLIDE_DATA = {
       type: "cards",
       label: "Benchmarks",
       title: "검증 전 초기 가설",
-      lead: "PaddleOCR의 구조화 OCR 결과에 Gemma4 후처리를 더하면 문서 파싱 품질이 가장 높을 것으로 예상",
+      lead: "PaddleOCR-VL-1.6의 구조화 OCR 결과에 Gemma4 12B 후처리를 더하면 문서 파싱 품질이 가장 높을 것으로 예상",
       columns: 3,
       cards: [
         {
@@ -240,12 +240,12 @@ window.SLIDE_DATA = {
         {
           icon: "02",
           title: "예상 근거",
-          desc: "Gemma4 후처리가 반복 노이즈를 줄이고 표 구조 복원을 보완할 것으로 기대",
+          desc: "Gemma4 12B 후처리가 반복 노이즈를 줄이고 표 구조 복원을 보완할 것으로 기대",
         },
         {
           icon: "03",
-          title: "두 벤치마크 비교",
-          desc: "KDoc-OCRBench-V2와 OmniDocBench에서 Paddle 단독·Paddle + Gemma4 파이프라인 성능을 각각 비교",
+          title: "성능 비교",
+          desc: "두 벤치마크에서 PaddleOCR-VL-1.6·DeepSeekOCR2의 단독 경로와 Gemma4 12B 후처리 결합 경로를 비교",
         },
       ],
       note: "가설은 벤치마크 결과를 보기 전의 예상이며, 결과 해석과 구분한다.",
@@ -266,7 +266,7 @@ window.SLIDE_DATA = {
         title: "평가 지표",
         items: [
           { text: "본문: Edit_dist" },
-          { text: "표: TEDS·TEDS_structure_only·Edit_dist" },
+          { text: "표: TEDS · TEDS_structure_only · Edit_dist" },
           { text: "읽기 순서: Edit_dist" },
           { text: "수식: Edit_dist" },
         ],
@@ -306,16 +306,17 @@ window.SLIDE_DATA = {
       type: "comparison-table",
       label: "Benchmarks",
       title: "OmniDocBench 결과",
-      lead: "PaddleOCR 단독이 본문·표·읽기 순서·수식에서 세 경로 중 가장 좋은 결과",
-      columns: ["지표", "Paddle 단독", "Paddle + Gemma", "DeepSeekOCR2", "비고"],
+      lead: "PaddleOCR-VL-1.6 단독 경로가 본문·표·읽기 순서·수식에서 네 경로 중 가장 좋은 결과",
+      columns: ["지표", "PaddleOCR-VL-1.6", "PaddleOCR-VL-1.6 + Gemma4 12B", "DeepSeekOCR2", "DeepSeekOCR2 + Gemma4 12B"],
       highlightColumn: 1,
       rows: [
-        ["본문 Edit↓", "0.049", "0.103", "0.166", "Paddle 단독 우세 · Gemma 결합 후 성능 저하"],
-        ["표 TEDS↑", "0.931", "0.931", "0.518", "Paddle 단독 우세 · Gemma 결합에도 개선 없음"],
-        ["읽기 순서 Edit↓", "0.110", "0.168", "0.211", "Paddle 단독 우세 · Gemma 결합 후 성능 저하"],
-        ["수식 Edit↓", "0.062", "0.093", "0.173", "Paddle 단독 우세 · Gemma 결합 후 성능 저하"],
+        ["본문 Edit_dist↓", "0.049", "0.103", "0.166", "0.400"],
+        ["표 TEDS↑", "0.931", "0.931", "0.518", "0.519"],
+        ["TEDS_structure_only↑", "0.954", "0.954", "0.539", "0.542"],
+        ["표 Edit_dist↓", "0.042", "0.042", "0.378", "0.376"],
+        ["읽기 순서 Edit_dist↓", "0.110", "0.168", "0.211", "0.236"],
+        ["수식 Edit_dist↓", "0.062", "0.093", "0.173", "0.184"],
       ],
-      note: "Edit_dist는 낮을수록, TEDS는 높을수록 좋음 · Paddle + Gemma는 표 TEDS 개선 없이 나머지 오류 지표가 증가",
     },
     /* 근거: contents/04.OCR기술_벤치마크_성능비교.md, contents/image/KDocBench_pdf_example.png */
     {
@@ -337,7 +338,7 @@ window.SLIDE_DATA = {
           { text: "absent - 792건" },
           { text: "baseline - 849건" },
         ],
-        note: "총 56,197건"
+        note: "콘텐츠 평가 56,197건 · baseline 849건 별도"
       },
     },
     /* 근거: contents/reports/11-12_OCR_벤치마크_평가_범위와_해석_기준.md, contents/reports/성능_지표_계산_방식과_벤치마크_한계.md */
@@ -360,7 +361,7 @@ window.SLIDE_DATA = {
         ],
         [
           "absent",
-          "앞·끝 300자의 header, footer를 미출력하였는가?",
+          "앞·끝 300자의 헤더·푸터를 미출력하였는가?",
           "내용을 적게 출력한 경우 유리할 수 있음",
         ],
         [
@@ -375,63 +376,44 @@ window.SLIDE_DATA = {
       type: "comparison-table",
       label: "Benchmarks",
       title: "KDoc-OCRBench-V2 결과",
-      lead: "공식 단순평균은 DeepSeekOCR2가 높지만, 표·본문 관련 항목에서는 Paddle 경로가 높음",
-      columns: ["지표", "Paddle 단독", "Paddle + Gemma", "DeepSeekOCR2", "비고"],
+      lead: "공식 단순평균은 DeepSeekOCR2 경로가 높지만, 표·본문 관련 항목에서는 PaddleOCR-VL-1.6 경로가 높음",
+      footnote: "* DeepSeekOCR2 + Gemma4 12B 가중 통과율은 반올림된 카테고리 통과율로 계산한 근사값",
+      columns: ["지표", "PaddleOCR-VL-1.6", "PaddleOCR-VL-1.6 + Gemma4 12B", "DeepSeekOCR2", "DeepSeekOCR2 + Gemma4 12B"],
       highlightColumn: 1,
       rows: [
-        ["present", "70.9%", "72.2%", "55.5%", ""],
-        ["table", "43.6%", "43.6%", "17.4%", ""],
-        ["absent", "38.4%", "39.0%", "96.2%", ""],
-        ["baseline", "94.0%", "95.1%", "96.0%", ""],
-        ["산술평균(공식)", "61.7%", "62.5%", "66.3%", "4개 카테고리 균등 평균"],
-        ["가중평균", "46.6%", "46.7%", "22.7%", "각 카테고리 비율로 가중치 곱함"],
+        ["present", "70.9%", "72.2%", "55.5%", "55.2%"],
+        ["table", "43.6%", "43.6%", "17.4%", "17.4%"],
+        ["absent", "38.4%", "39.0%", "96.2%", "96.3%"],
+        ["baseline", "94.0%", "95.1%", "96.0%", "96.0%"],
+        ["공식 단순평균", "61.7%", "62.5%", "66.3%", "66.2%"],
+        ["가중 통과율(보조)", "46.6%", "46.7%", "22.7%", "≈22.7%*"],
       ],
     },
-    /* 근거: contents/appendix_PaddleOCR-VL-1.6_DeepSeekOCR2_성능차이비교.md */
+    /* 근거: contents/appendix_PaddleOCR-VL-1.6_DeepSeekOCR2_성능차이비교.md, contents/04.OCR기술_벤치마크_성능비교.md */
     {
       type: "cards",
       label: "Analysis",
-      title: "PaddleOCR-VL-1.6의 성능 차이 분석",
-      lead: "학습 약점 보강과 문서 구조 처리 차이가 성능 차이의 요인으로 추측됨.",
+      title: "PaddleOCR-VL-1.6 선택 근거",
+      lead: "벤치마크 결과를 학습 전략·문서 구조 처리·운영 효율 관점에서 해석",
       columns: 3,
       cards: [
         {
           icon: "01",
-          title: "Under-Optimized Region",
-          desc: "1.5에서 오류가 난 문서를 분석해 이미지 왜곡, 복잡한 표 / 희귀 한자 / 차트의 커버리지, 라벨 신뢰도 약점을 찾아 데이터를 재구성",
-          tags: ["학습 데이터"],
+          title: "학습 약점 보강",
+          desc: "**boundary-fragile · coverage-sparse · unreliable-supervision** 데이터를 재구성하고 **CPT → SFT → RL**로 취약 영역을 보강",
+          tags: ["학습 데이터 · 전략"],
         },
         {
           icon: "02",
-          title: "Progressive Post-Training",
-          desc: "아키텍처는 1.5를 유지하고, 오류 사례를 대상으로 **CPT → SFT → RL** 순서의 Progressive Post-Training으로 취약 영역을 보강",
-          tags: ["학습 전략"],
+          title: "문서 구조 처리",
+          desc: "레이아웃·순서 분리와 원본 해상도 기반 영역별 파싱이 표 구조와 읽기 순서 보존에 유리한 요인으로 해석됨",
+          tags: ["Architecture"],
         },
         {
           icon: "03",
-          title: "Architecture",
-          desc: "PP-DocLayoutV3가 Decoder의 부담을 해소시킴.",
-          tags: [""],
-        },
-      ],
-    },
-        /* 근거: contents/00_문제정의.md, contents/04.OCR기술_벤치마크_성능비교.md, contents/05.추후작업.md */
-    {
-      type: "key-takeaways",
-      label: "Conclusion",
-      title: "결론",
-      items: [
-        {
-          title: "가설 검증",
-          desc: "초기 가설, PaddleOCR + Gemma4 조합 OCR 파이프라인이 모든 성능 상 우수할 것이라는 초기 가설과 달리 PaddleOCR 단독 파이프라인이 우수",
-        },
-        {
-          title: "현재 결과",
-          desc: "OmniDocBench에서 Paddle 단독 파이프라인이 우세 / KDoc-OCRBench-V2에서는 두 파이프라인 성능 유사",
-        },
-        {
-          title: "운영 결정",
-          desc: "OCR 파이프라인에서 Gemma4 후처리 과정 제거 및 PaddleOCR 단독 모듈로 운영",
+          title: "처리 속도",
+          desc: "단독 경로 기준 PaddleOCR-VL-1.6 **0.93초/페이지**, DeepSeekOCR2 **2.12초/페이지**로 PaddleOCR-VL-1.6이 **1.19초 빠름**",
+          tags: ["운영 효율"],
         },
       ],
     },
@@ -451,7 +433,7 @@ window.SLIDE_DATA = {
           items: [
             "헤더·푸터 제거 로직 보완",
             "이슈 해결 후 벤치마크 데이터셋 테스트",
-            "Gemma4 후처리 과정 제거"
+            "Gemma4 12B 후처리 과정 제거"
           ],
         },
         {
@@ -460,6 +442,26 @@ window.SLIDE_DATA = {
           status: "next",
           statusLabel: "Week 2",
           items: ["현재 기능 기준으로 파싱 서버 수정"],
+        },
+      ],
+    },
+    /* 근거: contents/00_문제정의.md, contents/04.OCR기술_벤치마크_성능비교.md, contents/05.추후작업.md */
+    {
+      type: "key-takeaways",
+      label: "Conclusion",
+      title: "결론",
+      items: [
+        {
+          title: "가설 검증",
+          desc: "PaddleOCR-VL-1.6 + Gemma4 12B 조합이 모든 성능에서 우수할 것이라는 초기 가설과 달리 PaddleOCR-VL-1.6 단독 경로가 우수",
+        },
+        {
+          title: "현재 결과",
+          desc: "OmniDocBench에서 PaddleOCR-VL-1.6 단독 경로가 우세 / KDoc-OCRBench-V2에서는 PaddleOCR-VL-1.6 두 경로의 성능이 유사",
+        },
+        {
+          title: "운영 결정",
+          desc: "OCR 파이프라인에서 Gemma4 12B 후처리를 제거하고 PaddleOCR-VL-1.6 단독 경로로 운영",
         },
       ],
     },
