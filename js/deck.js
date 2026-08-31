@@ -65,6 +65,29 @@
       }
     },
 
+    /* ---- contents ---------------------------------------- */
+    contents: {
+      bare: true,
+      body: function (s) {
+        var groups = arr(s.groups).map(function (g, i) {
+          var items = arr(g.items).map(function (item) {
+            return '<li class="contents__item">' +
+              '<span class="contents__item-title">' + t(item.title) + '</span>' +
+              (item.page ? '<span class="contents__page">— ' + t(item.page) + '</span>' : '') +
+              '</li>';
+          }).join('');
+          return '<section class="contents__group">' +
+            '<h2 class="contents__group-title"><span>' + t(g.number || pad2(i + 1)) + '</span>' + t(g.title) + '</h2>' +
+            '<ul class="contents__list">' + items + '</ul>' +
+            '</section>';
+        }).join('');
+        return '<div class="contents-layout">' +
+          '<aside class="contents__panel"><h1>' + t(s.title || 'Contents') + '</h1></aside>' +
+          '<div class="contents__main">' + groups + '</div>' +
+          '</div>';
+      }
+    },
+
     /* ---- 3. cards --------------------------------------- */
     cards: {
       body: function (s) {
@@ -233,7 +256,42 @@
       }
     },
 
-    /* ---- 11. qna ---------------------------------------- */
+    /* ---- 11. image -------------------------------------- */
+    image: {
+      body: function (s) {
+        var img = s.image || {};
+        var side = s.side || {};
+        var sideItems = arr(side.items).map(function (item) {
+          var text = item && typeof item === 'object' ? item.text : item;
+          var conclusion = item && typeof item === 'object' ? item.conclusion : '';
+          return '<li>' + t(text) +
+            (conclusion ? '<strong class="media-side__conclusion">' + t(conclusion) + '</strong>' : '') +
+            '</li>';
+        }).join('');
+        var flow = arr(side.flow).map(function (step) {
+          return '<section class="' + cls(['media-flow__step', !step.title && 'media-flow__step--text']) + '">' +
+            (step.title ? '<p class="media-flow__label">' + t(step.title) + '</p>' : '') +
+            (step.text ? '<p class="media-flow__text">' + t(step.text) + '</p>' : '') +
+            (step.conclusion ? '<strong class="media-flow__conclusion">' + t(step.conclusion) + '</strong>' : '') +
+            '</section>';
+        }).join('<div class="media-flow__arrow" aria-hidden="true">↓</div>');
+        var sideHtml = side.title || side.items || flow ?
+          '<aside class="media-side">' +
+          (side.kicker ? '<p class="media-side__kicker">' + t(side.kicker) + '</p>' : '') +
+          (side.title ? '<h3 class="media-side__title">' + t(side.title) + '</h3>' : '') +
+          (flow ? '<div class="media-flow">' + flow + '</div>' : (sideItems ? '<ul class="dot-list">' + sideItems + '</ul>' : '')) +
+          (side.note ? '<p class="media-side__note">' + t(side.note) + '</p>' : '') +
+          '</aside>' : '';
+        return titleBlock(s) +
+          '<div class="content"><div class="media-layout">' +
+          '<figure class="media-slide">' +
+          '<img class="media-slide__image" src="' + esc(img.src) + '" alt="' + esc(img.alt || '') + '">' +
+          (img.caption ? '<figcaption class="media-slide__caption">' + t(img.caption) + '</figcaption>' : '') +
+          '</figure>' + sideHtml + '</div></div>';
+      }
+    },
+
+    /* ---- 12. qna ---------------------------------------- */
     qna: {
       bare: true,
       body: function (s) {
@@ -267,6 +325,9 @@
   var nodes = [];     // 렌더된 .slide 엘리먼트
   var current = 0;
   var jumpBuffer = '';
+  var imageLightbox = null;
+  var lightboxTrigger = null;
+  var lightboxPan = { x: 0, y: 0, scale: 1, startX: 0, startY: 0, originX: 0, originY: 0, pointerId: null };
 
   /* ---------- 렌더링 -------------------------------------- */
   function buildSlide(s, index, total, ctx) {
@@ -375,13 +436,106 @@
     else document.documentElement.requestFullscreen();
   }
 
+  /* ---------- 이미지 전체 화면 보기 ------------------------ */
+  function closeImageLightbox() {
+    if (!imageLightbox || imageLightbox.hidden) return;
+    imageLightbox.hidden = true;
+    imageLightbox.querySelector('.image-lightbox__image').removeAttribute('src');
+    if (lightboxTrigger) lightboxTrigger.focus();
+    lightboxTrigger = null;
+  }
+
+  function openImageLightbox(img) {
+    var preview = imageLightbox.querySelector('.image-lightbox__image');
+    lightboxPan.x = 0;
+    lightboxPan.y = 0;
+    lightboxPan.scale = 1;
+    preview.style.transform = 'translate(0, 0) scale(1)';
+    preview.src = img.currentSrc || img.src;
+    preview.alt = img.alt || '';
+    lightboxTrigger = img;
+    imageLightbox.hidden = false;
+    imageLightbox.querySelector('.image-lightbox__close').focus();
+  }
+
+  function bindImageLightbox() {
+    imageLightbox = document.createElement('div');
+    imageLightbox.className = 'image-lightbox';
+    imageLightbox.hidden = true;
+    imageLightbox.setAttribute('role', 'dialog');
+    imageLightbox.setAttribute('aria-modal', 'true');
+    imageLightbox.setAttribute('aria-label', '이미지 전체 화면 보기');
+    imageLightbox.innerHTML =
+      '<div class="image-lightbox__controls" aria-label="이미지 확대와 축소">' +
+      '<button type="button" data-image-zoom="out" aria-label="이미지 축소">−</button>' +
+      '<button type="button" data-image-zoom="in" aria-label="이미지 확대">+</button>' +
+      '<button class="image-lightbox__close" type="button" aria-label="이미지 닫기">×</button>' +
+      '</div>' +
+      '<img class="image-lightbox__image" alt="">';
+    document.body.appendChild(imageLightbox);
+
+    imageLightbox.addEventListener('click', function (e) {
+      if (e.target === imageLightbox || e.target.closest('.image-lightbox__close')) closeImageLightbox();
+      var zoom = e.target.closest('[data-image-zoom]');
+      if (zoom) {
+        lightboxPan.scale = Math.max(0.5, Math.min(4, lightboxPan.scale + (zoom.dataset.imageZoom === 'in' ? 0.25 : -0.25)));
+        imageLightbox.querySelector('.image-lightbox__image').style.transform =
+          'translate(' + lightboxPan.x + 'px, ' + lightboxPan.y + 'px) scale(' + lightboxPan.scale + ')';
+      }
+    });
+
+    var preview = imageLightbox.querySelector('.image-lightbox__image');
+    preview.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      lightboxPan.pointerId = e.pointerId;
+      lightboxPan.startX = e.clientX;
+      lightboxPan.startY = e.clientY;
+      lightboxPan.originX = lightboxPan.x;
+      lightboxPan.originY = lightboxPan.y;
+      preview.setPointerCapture(e.pointerId);
+      preview.classList.add('is-dragging');
+      e.preventDefault();
+    });
+    preview.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== lightboxPan.pointerId) return;
+      /* 세로로 긴 원본도 끝까지 확인할 수 있도록 이동 범위를 제한하지 않는다. */
+      lightboxPan.x = lightboxPan.originX + e.clientX - lightboxPan.startX;
+      lightboxPan.y = lightboxPan.originY + e.clientY - lightboxPan.startY;
+      preview.style.transform = 'translate(' + lightboxPan.x + 'px, ' + lightboxPan.y + 'px) scale(' + lightboxPan.scale + ')';
+      e.preventDefault();
+    });
+    function endImagePan(e) {
+      if (e.pointerId !== lightboxPan.pointerId) return;
+      if (preview.hasPointerCapture(e.pointerId)) preview.releasePointerCapture(e.pointerId);
+      lightboxPan.pointerId = null;
+      preview.classList.remove('is-dragging');
+    }
+    preview.addEventListener('pointerup', endImagePan);
+    preview.addEventListener('pointercancel', endImagePan);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.media-slide'), function (media) {
+      media.classList.add('is-clickable');
+    });
+
+    /* 캡션과 이미지 주변 여백도 동일하게 동작하도록 캡처 단계에서 처리한다. */
+    document.addEventListener('click', function (e) {
+      var media = e.target.closest('.media-slide');
+      if (!media) return;
+      var img = media.querySelector('.media-slide__image');
+      if (!img) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openImageLightbox(img);
+    }, true);
+  }
+
   /* ---------- 이벤트 -------------------------------------- */
   function bind() {
     document.addEventListener('keydown', function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       var k = e.key;
 
-      if (k === 'Escape') { toggleOverview(false); toggleHelp(false); return; }
+      if (k === 'Escape') { closeImageLightbox(); toggleOverview(false); toggleHelp(false); return; }
       if (/^[0-9]$/.test(k)) { jumpBuffer += k; return; }
       if (k === 'Enter' && jumpBuffer) { go(parseInt(jumpBuffer, 10) - 1); jumpBuffer = ''; e.preventDefault(); return; }
       jumpBuffer = '';
@@ -436,6 +590,7 @@
 
     window.addEventListener('resize', fit);
     window.addEventListener('hashchange', function () { go(hashIndex(), { silent: true }); });
+    bindImageLightbox();
   }
 
   function hashIndex() {

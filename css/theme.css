@@ -29,6 +29,8 @@
   /* ---- Semantic (절제해서 사용) ---------------------------- */
   --c-positive:  #147a5c;
   --c-positive-bg: #e8f5f0;
+  --c-contents-panel: var(--c-navy-900);
+  --c-contents-ink: var(--c-blue-600);
   --c-warning:   #9a6415;
   --c-warning-bg:  #fdf3e2;
   --c-danger:    #a8352f;
@@ -48,15 +50,15 @@
                "D2Coding", monospace;
 
   /* 1280x720 무대 기준 고정 px 스케일 */
-  --fs-display: 60px;  /* cover title            */
-  --fs-h1:      44px;  /* section title          */
-  --fs-h2:      34px;  /* slide title            */
-  --fs-h3:      22px;  /* card / block title     */
-  --fs-lead:    19px;  /* 도입 문장              */
-  --fs-body:    17px;  /* 본문                   */
-  --fs-sm:      15px;  /* 보조 설명              */
-  --fs-xs:      13px;  /* 라벨 / 캡션            */
-  --fs-metric:  52px;  /* 지표 숫자              */
+  --fs-display: 64px;  /* cover title            */
+  --fs-h1:      48px;  /* section title          */
+  --fs-h2:      37px;  /* slide title            */
+  --fs-h3:      24px;  /* card / block title     */
+  --fs-lead:    21px;  /* 도입 문장              */
+  --fs-body:    18px;  /* 본문                   */
+  --fs-sm:      16px;  /* 보조 설명              */
+  --fs-xs:      14px;  /* 라벨 / 캡션            */
+  --fs-metric:  56px;  /* 지표 숫자              */
 
   --fw-regular: 400;
   --fw-medium:  500;
