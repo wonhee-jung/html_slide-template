@@ -23,8 +23,8 @@
   --c-border-str:#cbd6e6;
   --c-text:      #16202c;
   --c-text-sub:  #43516333;  /* 사용 금지용 자리(투명도 예시) */
-  --c-muted:     #5b6b80;
-  --c-faint:     #8b98a9;
+  --c-muted:     #000000;
+  --c-faint:     #000000;
 
   /* ---- Semantic (절제해서 사용) ---------------------------- */
   --c-positive:  #147a5c;
@@ -50,15 +50,15 @@
                "D2Coding", monospace;
 
   /* 1280x720 무대 기준 고정 px 스케일 */
-  --fs-display: 64px;  /* cover title            */
-  --fs-h1:      48px;  /* section title          */
-  --fs-h2:      37px;  /* slide title            */
-  --fs-h3:      24px;  /* card / block title     */
-  --fs-lead:    21px;  /* 도입 문장              */
-  --fs-body:    18px;  /* 본문                   */
-  --fs-sm:      16px;  /* 보조 설명              */
-  --fs-xs:      14px;  /* 라벨 / 캡션            */
-  --fs-metric:  56px;  /* 지표 숫자              */
+  --fs-display: 70px;  /* cover title            */
+  --fs-h1:      52px;  /* section title          */
+  --fs-h2:      40px;  /* slide title            */
+  --fs-h3:      27px;  /* card / block title     */
+  --fs-lead:    26px;  /* 도입 문장              */
+  --fs-body:    23px;  /* 본문                   */
+  --fs-sm:      21px;  /* 보조 설명              */
+  --fs-xs:      18px;  /* 라벨 / 캡션            */
+  --fs-metric:  62px;  /* 지표 숫자              */
 
   --fw-regular: 400;
   --fw-medium:  500;

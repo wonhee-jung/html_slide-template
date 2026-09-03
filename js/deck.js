@@ -108,6 +108,22 @@
       }
     },
 
+    /* ---- statement -------------------------------------- */
+    statement: {
+      body: function (s) {
+        var items = arr(s.items);
+        return '<div class="statement">' + items.map(function (item) {
+          return '<article class="statement__item">' +
+            '<p class="statement__number">' + t(item.number) + '</p>' +
+            '<div class="statement__content">' +
+              '<h2 class="statement__topic">' + t(item.topic) + '</h2>' +
+              (item.body ? '<p class="statement__body">' + t(item.body) + '</p>' : '') +
+            '</div>' +
+          '</article>';
+        }).join('') + '</div>';
+      }
+    },
+
     /* ---- 4. pipeline ------------------------------------ */
     pipeline: {
       body: function (s) {
@@ -137,9 +153,9 @@
             '</div>' + dotList(p.items) + '</section>';
         }
         return titleBlock(s) +
-          '<div class="content"><div class="aatb">' +
+          '<div class="content"><div class="aatb' + (s.plain ? ' aatb--plain' : '') + '">' +
           panel(s.asIs, 'as', 'As-Is') +
-          '<div class="aatb__arrow">→</div>' +
+          '<div class="aatb__arrow">' + t(s.divider || '→') + '</div>' +
           panel(s.toBe, 'to', 'To-Be') +
           '</div>' +
           (s.note ? '<p class="aatb-note">' + t(s.note) + '</p>' : '') + '</div>';
@@ -199,6 +215,7 @@
         var facts = arr(s.facts).map(function (f) {
           return '<div><dt>' + t(f.label) + '</dt><dd>' + t(f.value) + '</dd></div>';
         }).join('');
+        var hasSide = s.client || s.context || facts;
         function block(title, content, mod) {
           if (!content) return '';
           var inner = Array.isArray(content) ? dotList(content) : '<p>' + t(content) + '</p>';
@@ -206,12 +223,12 @@
             '<h4>' + t(title) + '</h4>' + inner + '</section>';
         }
         return titleBlock(s) +
-          '<div class="content"><div class="case">' +
-          '<aside class="case__side">' +
+          '<div class="content"><div class="case"' + (hasSide ? '' : ' style="grid-template-columns:1fr"') + '>' +
+          (hasSide ? '<aside class="case__side">' +
           (s.client ? '<p class="case__client">' + t(s.client) + '</p>' : '') +
           (s.context ? '<p class="case__desc">' + t(s.context) + '</p>' : '') +
           (facts ? '<dl class="case__facts">' + facts + '</dl>' : '') +
-          '</aside>' +
+          '</aside>' : '') +
           '<div class="case__main">' +
           block(s.challengeLabel || 'Challenge', s.challenge) +
           block(s.approachLabel || 'Approach', s.approach) +
