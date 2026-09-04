@@ -151,7 +151,6 @@ window.SLIDE_DATA = {
     {
       type: "comparison-table", title: "KDoc-OCRBench-V2: PaddleOCR과 DeepSeekOCR2의 성능 비교.",
       lead : "PaddleOCR과 DeepSeekOCR2의 성능이 비슷하고, 네 항목 평균은 DeepSeekOCR2가 약간 우위임",
-      footnote: "* DeepSeek + Gemma4의 가중 통과율은 반올림된 카테고리 통과율을 바탕으로 한 근사값입니다.",
       columns: ["지표", "Paddle 단독", "Paddle + Gemma4", "DeepSeek 단독", "DeepSeek + Gemma4"], highlightColumn: 1,
       rows: [
         ["present", "70.9%", "72.2%", "55.5%", "55.2%"],
